@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Menu — Cafe del Cedro</title>
+  <title>Carta — Café del Cedro</title>
+  <meta name="description" content="Carta de Café del Cedro: cafés, bebidas, cocina y café tostado.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
@@ -418,13 +419,57 @@
       height: 32px;
       fill: #fff;
     }
+
+    /* ── Navegación y grupos ───────────────────────────── */
+    html { scroll-padding-top: 4.2rem; }
+    .cat-nav {
+      position: sticky; top: 0; z-index: 800;
+      display: flex; justify-content: center; gap: .4rem;
+      padding: .6rem 1rem;
+      background: rgba(255,255,255,.95);
+      border-bottom: 1px solid var(--cream);
+    }
+    .cat-nav a {
+      min-height: 40px; display: inline-flex; align-items: center;
+      padding: 0 1rem; border-radius: 20px;
+      background: var(--cream); color: var(--cafe-dark);
+      font-weight: 700; text-decoration: none; white-space: nowrap;
+    }
+    .cat-nav a:hover, .cat-nav a:focus-visible { background: var(--cafe-medium); color: var(--white); }
+    .menu-section { scroll-margin-top: 4.2rem; }
+    .section-pitch { text-align: center; margin-bottom: 2rem; }
+    .group-title {
+      grid-column: 1 / -1;
+      font-size: 1.25rem; font-style: italic; color: var(--cafe-medium);
+      border-bottom: 1px solid var(--beige);
+      padding-bottom: .2rem; margin-top: .6rem;
+    }
+    .card-img-wrap img.img-placeholder, .modal-img img.img-placeholder {
+      object-fit: contain; padding: 18%; opacity: .55;
+    }
+    .legal { font-size: .82rem; font-style: normal; max-width: 460px; margin: 0 auto .8rem; }
+    footer { padding-bottom: 8rem; color: var(--cafe-medium); }
+    .card-price { color: var(--cafe-medium); }
+    .modal-price { color: var(--cafe-medium); }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+      .menu-section { padding-left: 1rem; padding-right: 1rem; }
+      .card-body { flex-direction: column; gap: .15rem; padding: .7rem .8rem .85rem; }
+      .card-name { font-size: 1rem; line-height: 1.25; }
+      .cat-nav { padding: .5rem .6rem; gap: .3rem; }
+      .cat-nav a { padding: 0 .75rem; font-size: .95rem; }
+      .location-label, .whatsapp-label { display: none; }
+      .location-wrap { left: 1rem; bottom: 1rem; }
+      .whatsapp-wrap { right: 1rem; bottom: 1rem; }
+    }
   </style>
 </head>
 <body>
 
 <!-- ═══════════════ HEADER ═══════════════ -->
 <header>
-  <img class="logo-icon" src="logo-arbol.png" alt="Logo Cafe del Cedro">
+  <img class="logo-icon" src="logo-arbol.png" alt="Logo Café del Cedro">
   <h1>Café del Cedro</h1>
   <div class="divider"></div>
   <p class="pitch">
@@ -434,24 +479,33 @@
   </p>
 </header>
 
+<nav class="cat-nav" aria-label="Categorías de la carta">
+  <a href="#bebidas">Bebidas</a>
+  <a href="#cocina">Cocina</a>
+  <a href="#cafe">Café tostado</a>
+</nav>
+
 <!-- ═══════════════ BEBIDAS ═══════════════ -->
-<section class="menu-section">
+<section class="menu-section" id="bebidas">
   <h2 class="section-title">Bebidas Del Cedro</h2>
   <div class="section-line"></div>
   <div class="grid" id="grid-bebidas"></div>
 </section>
 
-<!-- ═══════════════ PASTELERIA ═══════════════ -->
-<section class="menu-section">
+<!-- ═══════════════ COCINA ═══════════════ -->
+<section class="menu-section" id="cocina">
   <h2 class="section-title">Cocina Del Cedro</h2>
   <div class="section-line"></div>
-  <div class="grid" id="grid-pasteleria"></div>
+  <div class="grid" id="grid-cocina"></div>
 </section>
 
-<!-- ═══════════════ cafés ═══════════════ -->
-<section class="menu-section">
+<!-- ═══════════════ CAFÉ TOSTADO ═══════════════ -->
+<section class="menu-section" id="cafe">
   <h2 class="section-title">Café Tostado</h2>
-  <h3 class="pitch">café de especialidad tostado, molido o en pepa con proceso Honey o lavado</h3>
+  <div class="section-line"></div>
+  <p class="pitch section-pitch">Café de especialidad tostado, molido o en pepa, con proceso honey o lavado.</p>
+  <div class="grid" id="grid-cafe"></div>
+</section>
 
 <!-- ═══════════════ UBICACION FLOTANTE ═══════════════ -->
 <div class="location-wrap">
@@ -463,7 +517,10 @@
   </a>
 </div>
 
-<footer>Cafe del Cedro &middot; Hecho con amor y buen cafe</footer>
+<footer>
+  <p class="legal">El exceso de alcohol es perjudicial para la salud. Prohíbase el expendio de bebidas embriagantes a menores de edad.</p>
+  Café del Cedro &middot; Hecho con amor y buen café
+</footer>
 
 <!-- ═══════════════ WHATSAPP ═══════════════ -->
 <div class="whatsapp-wrap">
@@ -493,196 +550,85 @@
 <script>
 /* ── Product Data ─────────────────────────────────── */
 const products = [
-  /* ── Bebidas ── */
-  {
-    section: 'bebidas',
-    name: 'Expreso del Cedro',
-    price: '$6.000',
-    img: 'espresso.jpeg',
-    imgLg: 'espresso.jpeg',
-    imgPos: '50% 30%',
-    desc: 'Un shot intenso de cafe de origen santandereano, tostado artesanalmente hasta alcanzar notas de chocolate amargo y caramelo. Puro caracter en cada gota, para los que aman el cafe sin rodeos.'
-  },
-  {
-    section: 'bebidas',
-    name: 'Americano del Cedro',
-    price: '$5.000',
-    img: 'americano.jpeg',
-    imgLg: 'americano.jpeg',
-    desc: 'Nuestro expreso diluido con agua caliente filtrada, revelando un cuerpo sedoso y matices florales sutiles. Suave al paladar, honesto en sabor, ideal para acompanar una buena conversacion.'
-  },
-  {
-    section: 'bebidas',
-    name: 'Frappe del Cedro',
-    price: '$12.000',
-    img: 'frappe.jpeg',
-    imgLg: 'frappe.jpeg',
-    desc: 'Expreso coronado con una generosa nube de crema batida artesanal y un toque de cacao en polvo. La elegancia europea se encuentra con la calidez de nuestro grano colombiano.'
-  },
-  {
-    section: 'bebidas',
-    name: 'Afogato del Cedro',
-    price: '$10.000',
-    img: 'affogatto.png',
-    imgLg: 'affogatto.png',
-    desc: 'Expreso coronado con una generosa nube de crema batida artesanal y un toque de cacao en polvo. La elegancia europea se encuentra con la calidez de nuestro grano colombiano.'
-  },
-  {
-    section: 'bebidas',
-    name: 'Capuccino del Cedro',
-    price: '$10.000',
-    img: 'capuccino.jpeg',
-    imgLg: 'capuccino.jpeg',
-    imgPos: '50% 30%',
-    desc: 'Espuma de leche cremosa abrazando un doble expreso, creando capas de textura y sabor. Cada taza es un pequeno ritual de equilibrio perfecto entre fuerza y suavidad.'
-  },
-  {
-    section: 'bebidas',
-    name: 'Mocaccino del Cedro',
-    price: '$10.000',
-    img: 'moka.png',
-    imgLg: 'moka.png',
-    imgPos: '50% 30%',
-    desc: 'Espuma de leche cremosa abrazando un doble expreso, creando capas de textura y sabor. Cada taza es un pequeno ritual de equilibrio perfecto entre fuerza y suavidad.'
-  },
-  {
-    section: 'bebidas',
-    name: 'Jugo de Frutas',
-    price: '$10.000',
-    img: 'jugo1.jpg',
-    imgLg: 'jugo1.jpg',
-    desc: 'Jugos naturales preparados al momento con frutas frescas de la region. Elige entre nuestras variedades: fresa, mora, mango, maracuya, limonada, guayaba o lulo. Cada vaso es un sorbo de frescura tropical, lleno de vitaminas y del sabor genuino de la tierra colombiana.'
-  },
-   {
-    section: 'bebidas',
-    name: 'Limonada Fria',
-    price: '$7.000',
-    img: 'limon1.png',
-    imgLg: 'limon1.png',
-    desc: 'Jugos naturales preparados al momento con frutas frescas de la region. Elige entre nuestras variedades: fresa, mora, mango, maracuya, limonada, guayaba o lulo. Cada vaso es un sorbo de frescura tropical, lleno de vitaminas y del sabor genuino de la tierra colombiana.'
-  },
-  {
-    section: 'bebidas',
-    name: 'Agua en Botella',
-    price: '$3.000',
-    img: 'agua.jpeg',
-    imgLg: 'agua.jpeg',
-    desc: 'Agua cristalina embotellada, pura y fresca. El complemento perfecto para limpiar el paladar entre sabores y mantenerte hidratado mientras disfrutas de tu visita.'
-  },
-  {
-    section: 'bebidas',
-    name: 'Soda',
-    price: '$5.000',
-    img: 'soda.jpeg',
-    imgLg: 'soda.jpeg',
-    desc: 'Refrescante bebida carbonatada, servida bien fria para los dias calidos. Burbujas que bailan en el vaso y despiertan los sentidos con cada sorbo efervescente.'
-  },
-  /* ── Pasteleria ── */
-  {
-    section: 'pasteleria',
-    name: 'Pizza Artesanal De Masa Madre',
-    price: '$35.000',
-    img: "pizzafoto.jpeg",
-    imgLg: 'pizzafoto.jpeg',
-    desc: 'Masa de arroz sazonada envuelta en hoja de platano, rellena con cerdo adobado, garbanzo y especias ancestrales. Cocidos lentamente al vapor, guardan el alma de la cocina santandereana en cada bocado.'
-  },
- {
-    section: 'pasteleria',
-    name: 'Lasagna Del Cedro 460g',
-    price: '$35.000',
-    img: 'lasana2.jpg',
-    imgLg: 'lasana2.jpg',
-    imgPos: 'top',
-    desc: 'Crujientes por fuera, tiernos por dentro...'
-},
-{
-    section: 'pasteleria',
-    name: 'Lasagna Del Cedro 250g',
-    price: '$20.000',
-    img: 'lasana2.jpg',
-    imgLg: 'lasana2.jpg',
-    imgPos: 'top',
-    desc: 'Crujientes por fuera, tiernos por dentro...'
-},
-{
-    section: 'pasteleria',
-    name: 'Burrito De Pollo En Salsa Agridulce',
-    price: '$18.000',
-    img: 'burro.jpg',
-    imgLg: 'burro.jpg',
-    imgPos: 'top',
-    desc: 'Crujientes por fuera, tiernos por dentro...'
-},
-  {
-    section: 'pasteleria',
-    name: 'Galletas del Cedro',
-    price: '$8.000',
-    img: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=600&h=450&fit=crop&q=80',
-    imgLg: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=960&h=720&fit=crop&q=80',
-    desc: 'Galletas artesanales elaboradas con cacao de alta calidad, mantequilla de primera y generosos trozos de chocolate amargo. Crujientes en los bordes, con un corazon suave y fundente que se derrite en el paladar. Una caricia dulce con esencia de cedro, perfectas para acompanar tu bebida favorita.'
-  },
-  {
-    section: 'pasteleria',
-    name: 'torta de vino',
-    price: '$9.000',
-    img: 'Torta.jpg',
-    imgLg: 'Torta.jpg',
-    desc: 'estas es una torta de vino'
-  },
-  /* ── cafe ── */
-  {
-    section: 'cafe',
-    name: 'cafe tostado libra',
-    price: '$40.000',
-    img: 'cafe01.jpeg',
-    imgLg: 'cafe01.jpeg',
-    desc: 'Cultivado a 1.640 msnm, este café de variedad Castillo ofrece una taza equilibrada y aromática, resultado de condiciones óptimas de altura y clima. Su tostión media resalta notas suaves, con una acidez media brillante y un cuerpo sedoso que lo hace ideal para disfrutar a cualquier hora del día.'
-
-  },
-  {
-    section: 'cafe',
-    name: 'cafe tostado media libra',
-    price: '$22.000',
-    img: 'cafe01.jpeg',
-    imgLg: 'cafe01.jpeg',
-    desc: 'Cultivado a 1.640 msnm, este café de variedad Castillo ofrece una taza equilibrada y aromática, resultado de condiciones óptimas de altura y clima. Su tostión media resalta notas suaves, con una acidez media brillante y un cuerpo sedoso que lo hace ideal para disfrutar a cualquier hora del día.'
-  }
-  
+  {"section": "bebidas", "group": "Cafés", "name": "Expreso del Cedro", "price": "$6.000", "img": "espresso.jpeg", "desc": "Un shot intenso de café de origen santandereano, tostado artesanalmente hasta alcanzar notas de chocolate amargo y caramelo. Puro carácter en cada gota, para los que aman el café sin rodeos.", "imgPos": "50% 30%"},
+  {"section": "bebidas", "group": "Cafés", "name": "Americano del Cedro", "price": "$5.000", "img": "americano.jpeg", "desc": "Nuestro expreso diluido con agua caliente filtrada, revelando un cuerpo sedoso y matices florales sutiles. Suave al paladar, ideal para acompañar una buena conversación."},
+  {"section": "bebidas", "group": "Cafés", "name": "Americano Filtrado", "price": "$6.000", "img": "filtrado-carta.jpg", "desc": "Café de la casa preparado por filtrado, para disfrutar una taza limpia y aromática."},
+  {"section": "bebidas", "group": "Cafés", "name": "Capuccino del Cedro", "price": "$10.000", "img": "capuccino.jpeg", "desc": "Espuma de leche cremosa abrazando un doble expreso, creando capas de textura y sabor. Un pequeño ritual de equilibrio entre fuerza y suavidad.", "imgPos": "50% 30%"},
+  {"section": "bebidas", "group": "Cafés", "name": "Mocaccino del Cedro", "price": "$10.000", "img": "moka-carta.jpg", "desc": "El encuentro entre nuestro expreso, la leche cremosa y el chocolate."},
+  {"section": "bebidas", "group": "Cafés", "name": "Frappe del Cedro", "price": "$12.000", "img": "frappe.jpeg", "desc": "Bebida fría y cremosa de café, decorada con salsa dulce y virutas de chocolate."},
+  {"section": "bebidas", "group": "Cafés", "name": "Affogato del Cedro", "price": "$10.000", "img": "affogatto-carta.jpg", "desc": "Helado bañado con un expreso recién preparado: el contraste perfecto entre frío y caliente."},
+  {"section": "bebidas", "group": "Otras bebidas calientes", "name": "Chocolate Caliente", "price": "$10.000", "img": "chocolate.jpg", "imgPos": "50% 45%", "desc": "Una taza de chocolate caliente para consentirse a cualquier hora."},
+  {"section": "bebidas", "group": "Otras bebidas calientes", "name": "Aromática", "price": "$3.000", "img": "", "desc": "Infusión caliente, suave y reconfortante."},
+  {"section": "bebidas", "group": "Jugos y refrescos", "name": "Jugo de Frutas en Agua", "price": "$8.000", "img": "jugosDeFrutas-carta.jpg", "desc": "Preparado al momento con fruta. Elige tu sabor: fresa, mora, mango, maracuyá, guayaba o lulo."},
+  {"section": "bebidas", "group": "Jugos y refrescos", "name": "Jugo de Frutas en Leche", "price": "$10.000", "img": "jugosDeFrutas-carta.jpg", "desc": "Preparado al momento con fruta. Elige tu sabor: fresa, mora, mango, maracuyá, guayaba o lulo."},
+  {"section": "bebidas", "group": "Jugos y refrescos", "name": "Limonada Fría", "price": "$7.000", "img": "limon1-carta.jpg", "desc": "Limonada preparada al momento y servida bien fría."},
+  {"section": "bebidas", "group": "Jugos y refrescos", "name": "Agua en Botella", "price": "$3.000", "img": "agua.jpeg", "desc": "Agua embotellada, pura y fresca. El complemento perfecto para limpiar el paladar."},
+  {"section": "bebidas", "group": "Jugos y refrescos", "name": "Soda", "price": "$5.000", "img": "soda.jpeg", "desc": "Refrescante bebida carbonatada, servida bien fría."},
+  {"section": "bebidas", "group": "Jugos y refrescos", "name": "Coca-Cola", "price": "$5.000", "img": "coca-cola-carta.jpg", "desc": "Gaseosa servida bien fría."},
+  {"section": "bebidas", "group": "Jugos y refrescos", "name": "Ginger", "price": "$5.000", "img": "", "desc": "Bebida carbonatada de jengibre, servida bien fría."},
+  {"section": "bebidas", "group": "Cervezas", "name": "Cerveza Club Colombia Dorada", "price": "$7.000", "img": "", "desc": "Cerveza colombiana tipo dorada, servida bien fría."},
+  {"section": "bebidas", "group": "Cervezas", "name": "Cerveza Club Colombia Trigo", "price": "$8.000", "img": "", "desc": "Cerveza colombiana de trigo, servida bien fría."},
+  {"section": "cocina", "group": "Platos", "name": "Pizza Artesanal De Masa Madre", "price": "$35.000", "img": "pizza02.jpg", "desc": "Pizza artesanal preparada con masa madre. Elige entre nuestros sabores: pollo tocineta, pollo chorizo, carne chorizo, hawaiana o vegetariana. ¿No te decides por uno? Nuestros sabores se pueden combinar en tu pizza."},
+  {"section": "cocina", "group": "Platos", "name": "Hamburguesa De la Casa 150g", "price": "$30.000", "img": "hamburguesa.jpg", "desc": "Hamburguesa en pan de masa madre, con 150 g de carne de res y cerdo, cebolla grillada, queso doble crema, tocineta y salsa especial de la casa. Acompañada de papas francesas."},
+  {"section": "cocina", "group": "Platos", "name": "Lasagna Del Cedro 460g", "price": "$35.000", "img": "lasana2-carta.jpg", "desc": "Nuestra lasagna de la casa en porción grande de 460 g."},
+  {"section": "cocina", "group": "Platos", "name": "Lasagna Del Cedro 250g", "price": "$20.000", "img": "lasana2-carta.jpg", "desc": "Nuestra lasagna de la casa en porción personal de 250 g."},
+  {"section": "cocina", "group": "Platos", "name": "Burrito De Pollo En Salsa Agridulce", "price": "$18.000", "img": "burro03-carta.jpg", "desc": "Burrito relleno de pollo en salsa agridulce y queso. Acompañado de pan tostado."},
+  {"section": "cocina", "group": "Dulces y antojos", "name": "Galletas del Cedro", "price": "$8.000", "img": "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=600&h=450&fit=crop&q=80", "desc": "Galletas artesanales elaboradas con cacao, mantequilla y generosos trozos de chocolate amargo. Crujientes en los bordes y con un corazón suave."},
+  {"section": "cocina", "group": "Dulces y antojos", "name": "Ponqué Envinado", "price": "$10.000", "img": "", "desc": "Ponqué húmedo con vino, ideal para acompañar tu café."},
+  {"section": "cocina", "group": "Dulces y antojos", "name": "Ponqué de Chocolate", "price": "$9.000", "img": "", "desc": "Porción de ponqué de chocolate, ideal para acompañar tu bebida favorita."},
+  {"section": "cocina", "group": "Dulces y antojos", "name": "Minichips en paquete", "price": "$3.000", "img": "", "desc": "Paquete de minichips para picar."},
+  {"section": "cafe", "group": "", "name": "Café tostado libra", "price": "$40.000", "img": "cafe01-carta.jpg", "desc": "Cultivado a 1.640 msnm, este café de variedad Castillo ofrece una taza equilibrada y aromática, resultado de condiciones óptimas de altura y clima. Su tostión media resalta notas suaves, con una acidez media brillante y un cuerpo sedoso que lo hace ideal para disfrutar a cualquier hora del día."},
+  {"section": "cafe", "group": "", "name": "Café tostado media libra", "price": "$22.000", "img": "cafe01-carta.jpg", "desc": "Cultivado a 1.640 msnm, este café de variedad Castillo ofrece una taza equilibrada y aromática, resultado de condiciones óptimas de altura y clima. Su tostión media resalta notas suaves, con una acidez media brillante y un cuerpo sedoso que lo hace ideal para disfrutar a cualquier hora del día."}
 ];
 
 /* ── Render Cards ─────────────────────────────────── */
-function renderCards() {
-  const gridBebidas = document.getElementById('grid-bebidas');
-  const gridPasteleria = document.getElementById('grid-pasteleria');
-  const gridCafe = document.getElementById('grid-cafe');
+function setImage(box, p) {
+  box.textContent = '';
+  var img = document.createElement('img');
+  img.alt = p.img ? p.name : '';
+  img.src = p.img || 'logo-arbol.png';
+  if (!p.img) img.className = 'img-placeholder';
+  if (p.imgPos) img.style.objectPosition = p.imgPos;
+  box.appendChild(img);
+  return img;
+}
 
-  products.forEach((p, i) => {
-    const card = document.createElement('article');
+function renderCards() {
+  var lastGroup = {};
+  products.forEach(function(p, i) {
+    var grid = document.getElementById('grid-' + p.section);
+    if (p.group && lastGroup[p.section] !== p.group) {
+      var title = document.createElement('h3');
+      title.className = 'group-title';
+      title.textContent = p.group;
+      grid.appendChild(title);
+      lastGroup[p.section] = p.group;
+    }
+    var card = document.createElement('article');
     card.className = 'card';
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
     card.setAttribute('aria-label', 'Ver detalle de ' + p.name);
-    card.innerHTML =
-      '<div class="card-img-wrap">' +
-        '<img src="' + p.img + '" alt="' + p.name + '" loading="lazy"' + (p.imgPos ? ' style="object-position:' + p.imgPos + '"' : '') + ' />' +
-      '</div>' +
-      '<div class="card-body">' +
-        '<span class="card-name">' + p.name + '</span>' +
-        '<span class="card-price">' + p.price + '</span>' +
-      '</div>';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'card-img-wrap';
+    setImage(wrap, p).loading = 'lazy';
+    var body = document.createElement('div');
+    body.className = 'card-body';
+    var name = document.createElement('span');
+    name.className = 'card-name';
+    name.textContent = p.name;
+    var price = document.createElement('span');
+    price.className = 'card-price';
+    price.textContent = p.price;
+    body.append(name, price);
+    card.append(wrap, body);
 
     card.addEventListener('click', function() { openModal(i); });
     card.addEventListener('keydown', function(e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(i); }
     });
-
-    if (p.section === 'bebidas') {
-      gridBebidas.appendChild(card);
-    } else if (p.section === 'cafe') {
-      gridCafe.appendChild(card);
-    } else {
-      gridPasteleria.appendChild(card);
-    }
+    grid.appendChild(card);
   });
 }
 
@@ -696,7 +642,7 @@ var modalCloseBtn = document.getElementById('modal-close');
 
 function openModal(index) {
   var p = products[index];
-  modalImg.innerHTML = '<img src="' + p.imgLg + '" alt="' + p.name + '"' + (p.imgPos ? ' style="object-position:' + p.imgPos + '"' : '') + ' />';
+  setImage(modalImg, p);
   modalName.textContent = p.name;
   modalPrice.textContent = p.price;
   modalDesc.textContent = p.desc;
