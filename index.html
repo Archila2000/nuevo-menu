@@ -106,12 +106,8 @@
     /* ── Product Grid ──────────────────────────────────── */
     .grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.8rem;
-    }
-
-    @media (max-width: 600px) {
-      .grid { grid-template-columns: 1fr; gap: 1.4rem; }
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.2rem;
     }
 
     /* ── Card ──────────────────────────────────────────── */
@@ -122,6 +118,8 @@
       box-shadow: 0 2px 12px var(--shadow);
       transition: transform var(--transition), box-shadow var(--transition);
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
     }
 
     .card:hover {
@@ -162,17 +160,21 @@
     }
 
     .card-body {
-      padding: 1rem 1.2rem 1.2rem;
+      padding: .8rem .9rem .95rem;
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: .5rem;
+      flex-direction: column;
+      gap: .2rem;
+      flex: 1;
     }
+
+    .card-body .card-price { margin-top: auto; }
 
     .card-name {
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1rem;
+      line-height: 1.25;
       color: var(--cafe-dark);
+      overflow-wrap: anywhere;
     }
 
     .card-price {
@@ -453,10 +455,14 @@
     .modal-price { color: var(--cafe-medium); }
 
     @media (max-width: 600px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
-      .menu-section { padding-left: 1rem; padding-right: 1rem; }
-      .card-body { flex-direction: column; gap: .15rem; padding: .7rem .8rem .85rem; }
-      .card-name { font-size: 1rem; line-height: 1.25; }
+      .grid { gap: .55rem; }
+      .menu-section { padding-left: .75rem; padding-right: .75rem; }
+      .section-line { margin-bottom: 1.3rem; }
+      .card { border-radius: 10px; }
+      .card-body { gap: .1rem; padding: .45rem .5rem .55rem; }
+      .card-name { font-size: .8rem; line-height: 1.2; }
+      .card-price { font-size: .8rem; }
+      .group-title { font-size: 1.05rem; margin-top: .3rem; }
       .cat-nav { padding: .5rem .6rem; gap: .3rem; }
       .cat-nav a { padding: 0 .75rem; font-size: .95rem; }
       .location-label, .whatsapp-label { display: none; }
@@ -563,22 +569,22 @@
 const products = [
   {"section": "bebidas", "group": "Cafés", "name": "Expreso del Cedro", "price": "$6.000", "img": "espresso.jpeg", "desc": "Un shot intenso de café de origen santandereano, tostado artesanalmente hasta alcanzar notas de chocolate amargo y caramelo. Puro carácter en cada gota, para los que aman el café sin rodeos.", "imgPos": "50% 30%"},
   {"section": "bebidas", "group": "Cafés", "name": "Americano del Cedro", "price": "$5.000", "img": "americano.jpeg", "desc": "Nuestro expreso diluido con agua caliente filtrada, revelando un cuerpo sedoso y matices florales sutiles. Suave al paladar, ideal para acompañar una buena conversación."},
-  {"section": "bebidas", "group": "Cafés", "name": "Americano Filtrado", "price": "$6.000", "img": "filtrado2-carta.jpg", "desc": "Café de la casa preparado por filtrado, para disfrutar una taza limpia y aromática."},
+  {"section": "bebidas", "group": "Cafés", "name": "Americano Filtrado", "price": "$6.000", "img": "filtrado3-carta.jpg", "desc": "Café de la casa preparado por filtrado, para disfrutar una taza limpia y aromática."},
   {"section": "bebidas", "group": "Cafés", "name": "Capuccino del Cedro", "price": "$10.000", "img": "capuccino.jpeg", "desc": "Espuma de leche cremosa abrazando un doble expreso, creando capas de textura y sabor. Un pequeño ritual de equilibrio entre fuerza y suavidad.", "imgPos": "50% 30%"},
   {"section": "bebidas", "group": "Cafés", "name": "Mocaccino del Cedro", "price": "$10.000", "img": "moka-carta.jpg", "desc": "El encuentro entre nuestro expreso, la leche cremosa y el chocolate."},
   {"section": "bebidas", "group": "Cafés", "name": "Frappe del Cedro", "price": "$12.000", "img": "frappe.jpeg", "desc": "Bebida fría y cremosa de café, decorada con salsa dulce y virutas de chocolate."},
   {"section": "bebidas", "group": "Cafés", "name": "Affogato del Cedro", "price": "$10.000", "img": "affogatto-carta.jpg", "desc": "Helado bañado con un expreso recién preparado: el contraste perfecto entre frío y caliente."},
   {"section": "bebidas", "group": "Otras bebidas calientes", "name": "Chocolate Caliente", "price": "$10.000", "img": "chocolate.jpg", "imgPos": "50% 45%", "desc": "Una taza de chocolate caliente para consentirse a cualquier hora."},
-  {"section": "bebidas", "group": "Otras bebidas calientes", "name": "Aromática", "price": "$3.000", "img": "", "desc": "Infusión caliente, suave y reconfortante."},
+  {"section": "bebidas", "group": "Otras bebidas calientes", "name": "Aromática", "price": "$3.000", "img": "aromatica-carta.jpg", "desc": "Infusión caliente, suave y reconfortante."},
   {"section": "bebidas", "group": "Jugos y refrescos", "name": "Jugo de Frutas en Agua", "price": "$8.000", "img": "jugosDeFrutas-carta.jpg", "desc": "Preparado al momento con fruta, en agua. Elige tu sabor: fresa o guanábana."},
   {"section": "bebidas", "group": "Jugos y refrescos", "name": "Jugo de Frutas en Leche", "price": "$10.000", "img": "jugosDeFrutas-carta.jpg", "desc": "Preparado al momento con fruta, en leche. Elige tu sabor: fresa o guanábana."},
   {"section": "bebidas", "group": "Jugos y refrescos", "name": "Limonada Fría", "price": "$7.000", "img": "limon1-carta.jpg", "desc": "Limonada preparada al momento y servida bien fría."},
   {"section": "bebidas", "group": "Jugos y refrescos", "name": "Agua en Botella", "price": "$3.000", "img": "agua.jpeg", "desc": "Agua embotellada, pura y fresca. El complemento perfecto para limpiar el paladar."},
   {"section": "bebidas", "group": "Jugos y refrescos", "name": "Soda", "price": "$5.000", "img": "soda.jpeg", "desc": "Refrescante bebida carbonatada, servida bien fría."},
   {"section": "bebidas", "group": "Jugos y refrescos", "name": "Coca-Cola", "price": "$5.000", "img": "coca-cola-carta.jpg", "desc": "Gaseosa servida bien fría."},
-  {"section": "bebidas", "group": "Jugos y refrescos", "name": "Ginger", "price": "$5.000", "img": "", "desc": "Bebida carbonatada de jengibre, servida bien fría."},
-  {"section": "bebidas", "group": "Cervezas", "name": "Cerveza Club Colombia Dorada", "price": "$7.000", "img": "", "desc": "Cerveza colombiana tipo dorada, servida bien fría."},
-  {"section": "bebidas", "group": "Cervezas", "name": "Cerveza Club Colombia Trigo", "price": "$8.000", "img": "", "desc": "Cerveza colombiana de trigo, servida bien fría."},
+  {"section": "bebidas", "group": "Jugos y refrescos", "name": "Ginger", "price": "$5.000", "img": "ginger-carta.jpg", "desc": "Bebida carbonatada de jengibre, servida bien fría."},
+  {"section": "bebidas", "group": "Cervezas", "name": "Cerveza Club Colombia Dorada", "price": "$7.000", "img": "club-dorada-carta.jpg", "desc": "Cerveza colombiana tipo dorada, servida bien fría."},
+  {"section": "bebidas", "group": "Cervezas", "name": "Cerveza Club Colombia Trigo", "price": "$8.000", "img": "club-trigo-carta.jpg", "desc": "Cerveza colombiana de trigo, servida bien fría."},
   {"section": "cocina", "group": "Platos", "name": "Pizza Artesanal De Masa Madre", "price": "$35.000", "img": "pizza02.jpg", "desc": "Pizza artesanal preparada con masa madre. Elige entre nuestros sabores: pollo tocineta, pollo chorizo, carne chorizo, hawaiana o vegetariana. ¿No te decides por uno? Nuestros sabores se pueden combinar en tu pizza."},
   {"section": "cocina", "group": "Platos", "name": "Hamburguesa De la Casa 150g", "price": "$30.000", "img": "hamburguesa.jpg", "desc": "Hamburguesa en pan de masa madre, con 150 g de carne de res y cerdo, cebolla grillada, queso doble crema, tocineta y salsa especial de la casa. Acompañada de papas francesas."},
   {"section": "cocina", "group": "Platos", "name": "Lasagna Del Cedro 460g", "price": "$35.000", "img": "lasana2-carta.jpg", "desc": "Nuestra lasagna de la casa en porción grande de 460 g."},
