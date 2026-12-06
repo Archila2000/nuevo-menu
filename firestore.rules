@@ -9,7 +9,7 @@ service cloud.firestore {
     // (las mismas que crees en Authentication → Usuarios).
     function esDelCafe() {
       return request.auth != null
-        && request.auth.token.email in ['cafe@ejemplo.com', 'domicilios@ejemplo.com'];
+        && request.auth.token.email in ['jonathantjaar@gmail.com'];
     }
 
     // Carta y ajustes: todos pueden verlos, solo el café los cambia.

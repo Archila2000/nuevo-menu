@@ -9,7 +9,14 @@
  * (Consola de Firebase → Configuración del proyecto → Tus apps → Web). Los pasos están en DOMICILIOS.md.
  * Estos datos no son secretos: la seguridad la ponen las reglas de firestore.rules.
  */
-window.FIREBASE_CONFIG = null;
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBuOjaO_HuHqPAoJtlMKMqxnUmizQs7N8s",
+  authDomain: "cafe-del-cedro.firebaseapp.com",
+  projectId: "cafe-del-cedro",
+  storageBucket: "cafe-del-cedro.firebasestorage.app",
+  messagingSenderId: "990271538221",
+  appId: "1:990271538221:web:42c4d91aa3804084aea4a4"
+};
 
 /* Ejemplo:
 window.FIREBASE_CONFIG = {
