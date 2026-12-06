@@ -54,16 +54,6 @@ const waLink = (tel, texto) => {
 const P = (cat, grupo, nombre, precio, img, desc, imgPos) =>
   ({ cat, grupo, nombre, precio, img, desc, imgPos: imgPos || '', activo: true });
 const CARTA_BASE = [
-  // Los cafés y las bebidas calientes no se venden a domicilio (siguen en la carta del local, index.html).
-  P('Bebidas', 'Jugos y refrescos', 'Jugo de Frutas en Agua', 8000, 'jugosDeFrutas-carta.jpg', 'Preparado al momento con fruta, en agua. Sabor: fresa o guanábana (escríbelo en las notas).'),
-  P('Bebidas', 'Jugos y refrescos', 'Jugo de Frutas en Leche', 10000, 'jugosDeFrutas-carta.jpg', 'Preparado al momento con fruta, en leche. Sabor: fresa o guanábana (escríbelo en las notas).'),
-  P('Bebidas', 'Jugos y refrescos', 'Limonada Fría', 7000, 'limon1-carta.jpg', 'Limonada preparada al momento.'),
-  P('Bebidas', 'Jugos y refrescos', 'Agua en Botella', 3000, 'agua.jpeg', 'Agua embotellada, pura y fresca.'),
-  P('Bebidas', 'Jugos y refrescos', 'Soda', 5000, 'soda.jpeg', 'Bebida carbonatada, bien fría.'),
-  P('Bebidas', 'Jugos y refrescos', 'Coca-Cola', 5000, 'coca-cola-carta.jpg', 'Gaseosa bien fría.'),
-  P('Bebidas', 'Jugos y refrescos', 'Ginger', 5000, 'ginger-carta.jpg', 'Bebida carbonatada de jengibre, bien fría.'),
-  P('Bebidas', 'Cervezas', 'Cerveza Club Colombia Dorada', 7000, 'club-dorada-carta.jpg', 'Cerveza colombiana tipo dorada. Solo para mayores de edad.'),
-  P('Bebidas', 'Cervezas', 'Cerveza Club Colombia Trigo', 8000, 'club-trigo-carta.jpg', 'Cerveza colombiana de trigo. Solo para mayores de edad.'),
   // Un producto por sabor de pizza. Para mitad y mitad, el cliente lo escribe en las notas del pedido.
   ...['Carne chorizo', 'Pollo chorizo', 'Carne tocineta', 'Pollo tocineta', 'Hawaiana', 'Vegetariana'].map(sabor =>
     P('Cocina', 'Pizzas', 'Pizza ' + sabor, 35000, 'pizza02.jpg',
@@ -76,6 +66,16 @@ const CARTA_BASE = [
   P('Cocina', 'Dulces y antojos', 'Ponqué Envinado', 10000, '', 'Ponqué húmedo con vino, ideal para acompañar tu café.'),
   P('Cocina', 'Dulces y antojos', 'Ponqué de Chocolate', 9000, '', 'Porción de ponqué de chocolate.'),
   P('Cocina', 'Dulces y antojos', 'Minichips en paquete', 3000, '', 'Paquete de minichips para picar.'),
+  // Los cafés y las bebidas calientes no se venden a domicilio (siguen en la carta del local, index.html).
+  P('Bebidas', 'Jugos y refrescos', 'Jugo de Frutas en Agua', 8000, 'jugosDeFrutas-carta.jpg', 'Preparado al momento con fruta, en agua. Sabor: fresa o guanábana (escríbelo en las notas).'),
+  P('Bebidas', 'Jugos y refrescos', 'Jugo de Frutas en Leche', 10000, 'jugosDeFrutas-carta.jpg', 'Preparado al momento con fruta, en leche. Sabor: fresa o guanábana (escríbelo en las notas).'),
+  P('Bebidas', 'Jugos y refrescos', 'Limonada Fría', 7000, 'limon1-carta.jpg', 'Limonada preparada al momento.'),
+  P('Bebidas', 'Jugos y refrescos', 'Agua en Botella', 3000, 'agua.jpeg', 'Agua embotellada, pura y fresca.'),
+  P('Bebidas', 'Jugos y refrescos', 'Soda', 5000, 'soda.jpeg', 'Bebida carbonatada, bien fría.'),
+  P('Bebidas', 'Jugos y refrescos', 'Coca-Cola', 5000, 'coca-cola-carta.jpg', 'Gaseosa bien fría.'),
+  P('Bebidas', 'Jugos y refrescos', 'Ginger', 5000, 'ginger-carta.jpg', 'Bebida carbonatada de jengibre, bien fría.'),
+  P('Bebidas', 'Cervezas', 'Cerveza Club Colombia Dorada', 7000, 'club-dorada-carta.jpg', 'Cerveza colombiana tipo dorada. Solo para mayores de edad.'),
+  P('Bebidas', 'Cervezas', 'Cerveza Club Colombia Trigo', 8000, 'club-trigo-carta.jpg', 'Cerveza colombiana de trigo. Solo para mayores de edad.'),
   P('Café tostado', '', 'Café tostado libra', 40000, 'cafe01-carta.jpg', 'Variedad Castillo cultivada a 1.640 msnm. Tostión media, acidez media brillante y cuerpo sedoso. Dinos en las notas si lo quieres molido o en pepa.'),
   P('Café tostado', '', 'Café tostado media libra', 22000, 'cafe01-carta.jpg', 'Variedad Castillo cultivada a 1.640 msnm. Tostión media, acidez media brillante y cuerpo sedoso. Dinos en las notas si lo quieres molido o en pepa.'),
   P('Vinos', '', 'Gato Negro 187ml', 30000, 'gato-negro-187-carta.jpg', 'Vino tinto Cabernet Sauvignon, botella personal de 187 ml. Solo para mayores de edad.'),
