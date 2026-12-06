@@ -95,7 +95,7 @@ const DEF = {
   abre: '14:00',
   cierra: '22:00',
   cerrado: [2],          // 0 = domingo … 6 = sábado; 2 = martes
-  forzar: false          // recibir pedidos fuera de horario (para pruebas)
+  forzar: true           // PRUEBAS: recibe pedidos a cualquier hora. Volver a false al poner el horario real.
 };
 
 /* ── Horario ──────────────────────────────────────── */
