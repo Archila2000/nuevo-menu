@@ -54,15 +54,7 @@ const waLink = (tel, texto) => {
 const P = (cat, grupo, nombre, precio, img, desc, imgPos) =>
   ({ cat, grupo, nombre, precio, img, desc, imgPos: imgPos || '', activo: true });
 const CARTA_BASE = [
-  P('Bebidas', 'Cafés', 'Expreso del Cedro', 6000, 'espresso.jpeg', 'Un shot intenso de café de origen santandereano, tostado artesanalmente hasta alcanzar notas de chocolate amargo y caramelo.', '50% 30%'),
-  P('Bebidas', 'Cafés', 'Americano del Cedro', 5000, 'americano.jpeg', 'Nuestro expreso diluido con agua caliente filtrada, de cuerpo sedoso y matices florales sutiles.'),
-  P('Bebidas', 'Cafés', 'Americano Filtrado', 6000, 'filtrado3-carta.jpg', 'Café de la casa preparado por filtrado, para disfrutar una taza limpia y aromática.'),
-  P('Bebidas', 'Cafés', 'Capuccino del Cedro', 10000, 'capuccino.jpeg', 'Espuma de leche cremosa abrazando un doble expreso.', '50% 30%'),
-  P('Bebidas', 'Cafés', 'Mocaccino del Cedro', 10000, 'moka-carta.jpg', 'El encuentro entre nuestro expreso, la leche cremosa y el chocolate.'),
-  P('Bebidas', 'Cafés', 'Frappe del Cedro', 12000, 'frappe.jpeg', 'Bebida fría y cremosa de café, decorada con salsa dulce y virutas de chocolate.'),
-  P('Bebidas', 'Cafés', 'Affogato del Cedro', 10000, 'affogatto-carta.jpg', 'Helado bañado con un expreso recién preparado: el contraste perfecto entre frío y caliente.'),
-  P('Bebidas', 'Otras bebidas calientes', 'Chocolate Caliente', 10000, 'chocolate.jpg', 'Una taza de chocolate caliente para consentirse a cualquier hora.', '50% 45%'),
-  P('Bebidas', 'Otras bebidas calientes', 'Aromática', 3000, 'aromatica-carta.jpg', 'Infusión caliente, suave y reconfortante.'),
+  // Los cafés y las bebidas calientes no se venden a domicilio (siguen en la carta del local, index.html).
   P('Bebidas', 'Jugos y refrescos', 'Jugo de Frutas en Agua', 8000, 'jugosDeFrutas-carta.jpg', 'Preparado al momento con fruta, en agua. Sabor: fresa o guanábana (escríbelo en las notas).'),
   P('Bebidas', 'Jugos y refrescos', 'Jugo de Frutas en Leche', 10000, 'jugosDeFrutas-carta.jpg', 'Preparado al momento con fruta, en leche. Sabor: fresa o guanábana (escríbelo en las notas).'),
   P('Bebidas', 'Jugos y refrescos', 'Limonada Fría', 7000, 'limon1-carta.jpg', 'Limonada preparada al momento.'),
