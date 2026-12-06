@@ -54,10 +54,10 @@ const waLink = (tel, texto) => {
 const P = (cat, grupo, nombre, precio, img, desc, imgPos) =>
   ({ cat, grupo, nombre, precio, img, desc, imgPos: imgPos || '', activo: true });
 const CARTA_BASE = [
-  // Un producto por sabor de pizza. Para mitad y mitad, el cliente lo escribe en las notas del pedido.
+  // Un producto por sabor de pizza (grupo 'Pizzas'). La tienda deja combinar dos mitades con el botón «Mitad y mitad».
   ...['Carne chorizo', 'Pollo chorizo', 'Carne tocineta', 'Pollo tocineta', 'Hawaiana', 'Vegetariana'].map(sabor =>
     P('Cocina', 'Pizzas', 'Pizza ' + sabor, 35000, 'pizza02.jpg',
-      `Pizza artesanal de masa madre, sabor ${sabor.toLowerCase()}. ¿Quieres mitad y mitad? Escríbelo en las notas del pedido.`)),
+      `Pizza artesanal de masa madre, sabor ${sabor.toLowerCase()}. ¿Quieres combinarla? Pulsa «Mitad y mitad».`)),
   P('Cocina', 'Platos', 'Hamburguesa De la Casa 150g', 30000, 'hamburguesa.jpg', 'Pan de masa madre, 150 g de carne de res y cerdo, cebolla grillada, queso doble crema, tocineta y salsa de la casa. Con papas francesas.'),
   P('Cocina', 'Platos', 'Lasagna Del Cedro 460g', 35000, 'lasana2-carta.jpg', 'Nuestra lasagna de la casa en porción grande de 460 g.'),
   P('Cocina', 'Platos', 'Lasagna Del Cedro 250g', 20000, 'lasana2-carta.jpg', 'Nuestra lasagna de la casa en porción personal de 250 g.'),
@@ -304,7 +304,10 @@ function revisarPedido(o) {
   const malos = [];
   for (const l of o.items || []) {
     const p = estado.productos.find(x => x.id === l.id);
-    if (p && +p.precio !== +l.precio) malos.push(`${l.nombre}: pedido a ${cop(l.precio)}, la carta dice ${cop(p.precio)}`);
+    // Pizza mitad y mitad: se cobra la mitad más costosa.
+    const m = l.mitad && estado.productos.find(x => x.id === l.mitad);
+    const precio = p && (m ? Math.max(+p.precio, +m.precio) : +p.precio);
+    if (p && precio !== +l.precio) malos.push(`${l.nombre}: pedido a ${cop(l.precio)}, la carta dice ${cop(precio)}`);
   }
   const suma = (o.items || []).reduce((s, l) => s + l.precio * l.cant, 0);
   if (suma !== o.subtotal || o.subtotal + o.domicilio !== o.total) malos.push('Las sumas del pedido no cuadran');

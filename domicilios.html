@@ -39,6 +39,9 @@
 .qty { display: flex; align-items: center; gap: 4px; }
 .qty button { width: 40px; min-height: 40px; padding: 0; background: var(--cream); color: var(--cafe-dark); font-size: 20px; }
 .qty span { min-width: 22px; text-align: center; font: 700 16px var(--sans); }
+.mitad { width: 100%; min-height: 36px; font-size: 14px; }
+.li .mini { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+.li .mini button { width: 28px; min-height: 28px; padding: 0; background: var(--cream); color: var(--cafe-dark); font-size: 16px; }
 
 .carrito { position: sticky; top: 76px; background: var(--white); border-radius: 18px; padding: 18px; box-shadow: 0 2px 14px var(--shadow); }
 .carrito h2 { font-size: 24px; }
@@ -115,11 +118,24 @@ let carrito = LS.get('carrito', {});
 let cat = 'Todo';
 const conAlcohol = p => p.cat === 'Vinos' || p.grupo === 'Cervezas';
 
+/* ── Pizzas mitad y mitad ─────────────────────────── */
+// En el carrito una pizza combinada se guarda con la clave "idA~idB" (ids en orden alfabético,
+// para que "carne + pollo" y "pollo + carne" sean la misma línea). Se cobra la mitad más costosa.
+const activo = id => estado.productos.find(x => x.id === id && x.activo !== false);
+const esPizza = p => p.grupo === 'Pizzas';
+const sabor = p => p.nombre.replace(/^pizza\s+/i, '').toLowerCase();
+const claveMitad = (a, b) => [a, b].sort().join('~');
+
 /* ── Carrito ──────────────────────────────────────── */
 function lineas() {
-  return Object.entries(carrito).map(([id, cant]) => {
-    const p = estado.productos.find(x => x.id === id);
-    return p && p.activo !== false ? { id, nombre: p.nombre, precio: +p.precio, cant, alcohol: conAlcohol(p) } : null;
+  return Object.entries(carrito).map(([clave, cant]) => {
+    const [id, mitad] = clave.split('~');
+    const p = activo(id), m = mitad && activo(mitad);
+    if (!p || (mitad && !m)) return null;
+    const l = { clave, id, cant, alcohol: conAlcohol(p) };
+    return m
+      ? { ...l, mitad, nombre: `Pizza mitad ${sabor(p)} y mitad ${sabor(m)}`, precio: Math.max(+p.precio, +m.precio) }
+      : { ...l, nombre: p.nombre, precio: +p.precio };
   }).filter(Boolean);
 }
 const subtotal = ls => ls.reduce((s, l) => s + l.precio * l.cant, 0);
@@ -138,6 +154,7 @@ function renderTienda() {
   $('#horario').textContent = horarioTxt(cfg);
 
   const activos = ordenados().filter(p => p.activo !== false);
+  const hayMitades = activos.filter(esPizza).length > 1;
   const cats = [...new Set(activos.map(p => p.cat))];
   if (cat !== 'Todo' && !cats.includes(cat)) cat = 'Todo';
   $('#cats').innerHTML = ['Todo', ...cats].map(c => `<button class="${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
@@ -154,6 +171,7 @@ function renderTienda() {
         <div class="row"><span class="precio">${cop(p.precio)}</span>${q
           ? `<div class="qty"><button data-menos="${esc(p.id)}" aria-label="Quitar un ${esc(p.nombre)}">−</button><span>${q}</span><button data-mas="${esc(p.id)}" aria-label="Agregar otro ${esc(p.nombre)}">+</button></div>`
           : `<button class="add" data-mas="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)}">Agregar</button>`}</div>
+        ${hayMitades && esPizza(p) ? `<button class="sec mitad" data-mitad="${esc(p.id)}">½ Mitad y mitad</button>` : ''}
       </div></article>`;
     }
     $('#grid').innerHTML = html || '<div class="empty">No hay productos disponibles en este momento.</div>';
@@ -168,7 +186,8 @@ function renderCarrito() {
   const minDom = Math.min(...cfg.zonas.map(z => z.v));
   const falta = cfg.minimo - st;
   c.innerHTML = `<div class="row" style="margin-bottom:6px"><h2>Tu pedido</h2><button class="sec tgl" id="tgl">${c.classList.contains('min') ? 'Ver detalle' : 'Ocultar'}</button></div>
-    <div class="det">${ls.map(l => `<div class="li"><span>${l.cant} × ${esc(l.nombre)}</span><span class="nw">${cop(l.precio * l.cant)}</span></div>`).join('')}</div>
+    <div class="det">${ls.map(l => `<div class="li"><span>${l.cant} × ${esc(l.nombre)}</span><span class="nw">${cop(l.precio * l.cant)}
+      <span class="mini"><button data-menos="${esc(l.clave)}" aria-label="Quitar un ${esc(l.nombre)}">−</button><button data-mas="${esc(l.clave)}" aria-label="Agregar otro ${esc(l.nombre)}">+</button></span></span></div>`).join('')}</div>
     <div class="tot"><span>${n} producto${n > 1 ? 's' : ''}</span><span class="nw">${cop(st)}</span></div>
     <p class="mut small sans" style="margin:-6px 0 10px">+ domicilio desde ${cop(minDom)}${falta > 0 ? ` · te faltan ${cop(falta)} para el pedido mínimo de ${cop(cfg.minimo)}` : ''}</p>
     <button class="pri" id="pedir" ${falta > 0 || !ab ? 'disabled' : ''}>${ab ? 'Pedir a domicilio' : proximaApertura(cfg)}</button>`;
@@ -191,7 +210,7 @@ function checkout() {
       <label class="campo">Forma de pago<select name="pago"><option>Efectivo</option><option>Nequi</option><option>Transferencia</option></select></label>
       <label class="campo" id="cPaga">¿Con cuánto pagas?<input name="paga" type="number" min="0" step="1000" inputmode="numeric" placeholder="Para llevarte el cambio"></label>
     </div>
-    <label class="campo">Notas para el café<textarea name="notas" rows="2" placeholder="Sabor del jugo, pizza mitad y mitad, sin cebolla…"></textarea></label>
+    <label class="campo">Notas para el café<textarea name="notas" rows="2" placeholder="Sabor del jugo, sin cebolla…"></textarea></label>
     ${alcohol ? `<label class="check"><input type="checkbox" name="mayor" required> Soy mayor de edad y mostraré mi documento al recibir.</label>` : ''}
     <div class="li"><span>Productos</span><span>${cop(st)}</span></div>
     <div class="li"><span>Domicilio</span><span id="cDom"></span></div>
@@ -225,7 +244,7 @@ function checkout() {
     const o = {
       id: 'p' + idAleatorio(), codigo, creado: Date.now(), estado: 'recibido',
       cliente: { nombre: d.nombre.trim(), tel, dir: d.dir.trim(), ref: (d.ref || '').trim(), zona: z.n },
-      items: ls2.map(({ id, nombre, precio, cant }) => ({ id, nombre, precio, cant })),
+      items: ls2.map(({ id, mitad, nombre, precio, cant }) => ({ id, ...(mitad ? { mitad } : {}), nombre, precio, cant })),
       subtotal: st2, domicilio: z.v, total: st2 + z.v,
       pago: d.pago, paga: d.pago === 'Efectivo' ? (+d.paga || 0) : 0,
       notas: (d.notas || '').trim(), repartidor: ''
@@ -250,6 +269,29 @@ function checkout() {
       console.error(err); b.disabled = false; b.textContent = 'Confirmar pedido';
       toast('No se pudo enviar el pedido. Revisa tu conexión e inténtalo de nuevo.');
     }
+  };
+}
+
+/* ── Elegir la otra mitad de la pizza ─────────────── */
+function elegirMitad(id) {
+  const p = activo(id), otras = ordenados().filter(x => esPizza(x) && x.activo !== false && x.id !== id);
+  if (!p || !otras.length) return;
+  abrir(`<h2>Pizza mitad y mitad</h2><form id="fmitad">
+    <p class="sans">Primera mitad: <b>${esc(sabor(p))}</b></p>
+    <label class="campo">Segunda mitad<select name="otra">${otras.map(x => `<option value="${esc(x.id)}">${esc(sabor(x))}</option>`).join('')}</select></label>
+    <div class="li"><span>Precio</span><span id="mPrecio"></span></div>
+    <p class="small mut sans">Si las mitades tienen precios distintos, se cobra el de la más costosa.</p>
+    <div class="btns"><button class="pri" style="flex:1">Agregar al pedido</button><button type="button" class="sec" data-cerrar>Cancelar</button></div>
+  </form>`);
+  const f = $('#fmitad');
+  const calc = () => { const m = activo(f.otra.value); $('#mPrecio').textContent = cop(Math.max(+p.precio, m ? +m.precio : 0)); };
+  calc(); f.otra.onchange = calc;
+  f.onsubmit = e => {
+    e.preventDefault();
+    if (!activo(id) || !activo(f.otra.value)) { cerrar(); renderTienda(); return toast('Ese sabor ya no está disponible.'); }
+    const k = claveMitad(id, f.otra.value);
+    carrito[k] = (carrito[k] || 0) + 1; guardarCarrito(); cerrar(); renderTienda();
+    toast('Pizza mitad y mitad agregada a tu pedido.');
   };
 }
 
@@ -298,6 +340,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.cat) { cat = d.cat; renderTienda(); return $('#cats').scrollIntoView({ block: 'nearest' }); }
+  if (d.mitad) return elegirMitad(d.mitad);
   if (d.mas) { carrito[d.mas] = (carrito[d.mas] || 0) + 1; guardarCarrito(); return renderTienda(); }
   if (d.menos) { carrito[d.menos]--; if (carrito[d.menos] <= 0) delete carrito[d.menos]; guardarCarrito(); return renderTienda(); }
   if (b.id === 'tgl') { $('#carrito').classList.toggle('min'); return renderCarrito(); }
