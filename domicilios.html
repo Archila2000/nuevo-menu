@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domicilios — Café del Cedro</title>
+<meta name="description" content="Pide a domicilio desde la carta de Café del Cedro.">
+<link rel="icon" href="logo-arbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="domicilios.css">
+<style>
+.hero { text-align: center; background: linear-gradient(180deg, var(--cream-light) 0%, var(--white) 100%); padding: 32px 16px 22px; }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); }
+.hero p { margin: 8px 0 0; }
+.estado { display: inline-flex; gap: 8px; align-items: center; font: 600 15px var(--sans); }
+.estado i { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+.estado.off i { background: var(--red); }
+
+.tienda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; margin-bottom: 8px; position: sticky; top: 62px; z-index: 5; background: var(--cream-light); }
+.chips button { background: var(--white); border: 1.5px solid var(--beige); white-space: nowrap; font-weight: 500; }
+.chips button.on { background: var(--cafe-dark); color: var(--white); border-color: var(--cafe-dark); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.grid h2 { grid-column: 1 / -1; font-size: 28px; text-align: center; margin: 18px 0 2px; }
+.grid h3.grupo { grid-column: 1 / -1; font-size: 19px; color: var(--cafe-medium); margin: 8px 0 -4px; }
+.card { background: var(--white); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px var(--shadow); display: flex; flex-direction: column; }
+.foto { aspect-ratio: 4 / 3; background: var(--cream); overflow: hidden; }
+.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto img.vacia { object-fit: contain; padding: 22%; opacity: .45; }
+.cuerpo { padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.cuerpo h3 { font-size: 18px; }
+.desc { margin: 0; font: 13px/1.4 var(--sans); color: var(--cafe-light); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cuerpo .row { margin-top: auto; padding-top: 4px; }
+.precio { font: 700 16px var(--sans); }
+.add { background: var(--cafe-dark); color: var(--white); min-height: 40px; }
+.qty { display: flex; align-items: center; gap: 4px; }
+.qty button { width: 40px; min-height: 40px; padding: 0; background: var(--cream); color: var(--cafe-dark); font-size: 20px; }
+.qty span { min-width: 22px; text-align: center; font: 700 16px var(--sans); }
+
+.carrito { position: sticky; top: 76px; background: var(--white); border-radius: 18px; padding: 18px; box-shadow: 0 2px 14px var(--shadow); }
+.carrito h2 { font-size: 24px; }
+.carrito .pri { width: 100%; }
+.carrito .tgl { display: none; }
+
+@media (max-width: 860px) {
+  .tienda { grid-template-columns: 1fr; padding-bottom: 170px; }
+  .carrito { position: fixed; left: 0; right: 0; bottom: 0; top: auto; border-radius: 18px 18px 0 0; z-index: 15; max-height: 72vh; overflow: auto; box-shadow: 0 -8px 30px rgba(0,0,0,.2); }
+  .carrito.min .det { display: none; }
+  .carrito .tgl { display: inline-flex; min-height: 36px; }
+}
+@media (max-width: 600px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cuerpo { padding: 10px; }
+  .cuerpo h3 { font-size: 16px; }
+  .add { padding: 0 12px; }
+  .chips { top: 0; }
+}
+</style>
+<script src="firebase-config.js"></script>
+<script src="domicilios.js" defer></script>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#tienda"><img src="logo-arbol.png" alt=""><span><b>Café del Cedro</b><small>DOMICILIOS</small></span></a>
+  <nav>
+    <a href="#tienda" data-v="tienda">Carta</a>
+    <a href="#mis-pedidos" data-v="mis-pedidos" id="navMis" hidden>Mis pedidos<span class="badge" id="nMis" hidden></span></a>
+    <a href="index.html">Carta del local</a>
+  </nav>
+</div></header>
+<div id="aviso" class="aviso"></div>
+
+<main>
+<section id="v-tienda" class="view">
+  <div class="hero">
+    <h1>Del Café del Cedro a la puerta de tu casa</h1>
+    <p><span id="estado" class="estado"><i></i><span></span></span></p>
+    <p class="mut small sans" id="horario"></p>
+  </div>
+  <div class="wrap band tienda">
+    <div>
+      <div id="cats" class="chips"></div>
+      <div id="grid" class="grid"><div class="empty">Cargando la carta…</div></div>
+    </div>
+    <aside id="carrito" class="carrito min" aria-label="Tu pedido"></aside>
+  </div>
+</section>
+
+<section id="v-mis-pedidos" class="view"><div class="wrap band" style="max-width:760px">
+  <h1 style="font-size:36px">Tus pedidos</h1>
+  <p class="mut sans small">Esta página se actualiza sola cuando el café cambia el estado de tu pedido.</p>
+  <div id="seg"></div>
+  <button class="sec" onclick="location.hash='#tienda'">Volver a la carta</button>
+</div></section>
+</main>
+
+<footer>
+  <p class="legal">El exceso de alcohol es perjudicial para la salud. Prohíbase el expendio de bebidas embriagantes a menores de edad. En pedidos con cerveza o vino se pedirá documento al entregar.</p>
+  Café del Cedro &middot; Hecho con amor y buen café
+</footer>
+
+<div id="modal" class="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+addEventListener('DOMContentLoaded', () => {
+const { $, esc, cop, LS, toast, abrir, cerrar, celular, waLink, abierto, proximaApertura, horarioTxt,
+        FLUJO, NOMBRE, resumen, textoPedido, estado, ordenados, conectar, store, idAleatorio, hora } = Cedro;
+
+let carrito = LS.get('carrito', {});
+let cat = 'Todo';
+const conAlcohol = p => p.cat === 'Vinos' || p.grupo === 'Cervezas';
+
+/* ── Carrito ──────────────────────────────────────── */
+function lineas() {
+  return Object.entries(carrito).map(([id, cant]) => {
+    const p = estado.productos.find(x => x.id === id);
+    return p && p.activo !== false ? { id, nombre: p.nombre, precio: +p.precio, cant, alcohol: conAlcohol(p) } : null;
+  }).filter(Boolean);
+}
+const subtotal = ls => ls.reduce((s, l) => s + l.precio * l.cant, 0);
+const guardarCarrito = () => LS.set('carrito', carrito);
+
+/* ── Tienda ───────────────────────────────────────── */
+function foto(p) {
+  return p.img
+    ? `<img src="${esc(p.img)}" alt="" loading="lazy"${p.imgPos ? ` style="object-position:${esc(p.imgPos)}"` : ''}>`
+    : `<img src="logo-arbol.png" alt="" class="vacia" loading="lazy">`;
+}
+function renderTienda() {
+  const cfg = estado.cfg, ab = abierto(cfg), es = $('#estado');
+  es.className = 'estado' + (ab ? '' : ' off');
+  es.lastChild.textContent = ab ? 'Abierto: recibiendo pedidos' : 'Cerrado ahora · ' + proximaApertura(cfg);
+  $('#horario').textContent = horarioTxt(cfg);
+
+  const activos = ordenados().filter(p => p.activo !== false);
+  const cats = [...new Set(activos.map(p => p.cat))];
+  if (cat !== 'Todo' && !cats.includes(cat)) cat = 'Todo';
+  $('#cats').innerHTML = ['Todo', ...cats].map(c => `<button class="${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+
+  if (estado.modo === 'cargando') $('#grid').innerHTML = '<div class="empty">Cargando la carta…</div>';
+  else {
+    let html = '', ultCat = null, ultGrupo = null;
+    for (const p of activos.filter(p => cat === 'Todo' || p.cat === cat)) {
+      if (p.cat !== ultCat) { if (cat === 'Todo') html += `<h2>${esc(p.cat)}</h2>`; ultCat = p.cat; ultGrupo = null; }
+      if (p.grupo && p.grupo !== ultGrupo) { html += `<h3 class="grupo">${esc(p.grupo)}</h3>`; ultGrupo = p.grupo; }
+      const q = carrito[p.id] || 0;
+      html += `<article class="card"><div class="foto">${foto(p)}</div><div class="cuerpo">
+        <h3>${esc(p.nombre)}</h3><p class="desc">${esc(p.desc)}</p>
+        <div class="row"><span class="precio">${cop(p.precio)}</span>${q
+          ? `<div class="qty"><button data-menos="${esc(p.id)}" aria-label="Quitar un ${esc(p.nombre)}">−</button><span>${q}</span><button data-mas="${esc(p.id)}" aria-label="Agregar otro ${esc(p.nombre)}">+</button></div>`
+          : `<button class="add" data-mas="${esc(p.id)}" aria-label="Agregar ${esc(p.nombre)}">Agregar</button>`}</div>
+      </div></article>`;
+    }
+    $('#grid').innerHTML = html || '<div class="empty">No hay productos disponibles en este momento.</div>';
+  }
+  renderCarrito();
+}
+
+function renderCarrito() {
+  const cfg = estado.cfg, ab = abierto(cfg), ls = lineas(), st = subtotal(ls), c = $('#carrito');
+  const n = ls.reduce((s, l) => s + l.cant, 0);
+  if (!ls.length) { c.innerHTML = `<h2>Tu pedido</h2><div class="empty sans small" style="padding:8px">Agrega productos de la carta.</div>`; return; }
+  const minDom = Math.min(...cfg.zonas.map(z => z.v));
+  const falta = cfg.minimo - st;
+  c.innerHTML = `<div class="row" style="margin-bottom:6px"><h2>Tu pedido</h2><button class="sec tgl" id="tgl">${c.classList.contains('min') ? 'Ver detalle' : 'Ocultar'}</button></div>
+    <div class="det">${ls.map(l => `<div class="li"><span>${l.cant} × ${esc(l.nombre)}</span><span class="nw">${cop(l.precio * l.cant)}</span></div>`).join('')}</div>
+    <div class="tot"><span>${n} producto${n > 1 ? 's' : ''}</span><span class="nw">${cop(st)}</span></div>
+    <p class="mut small sans" style="margin:-6px 0 10px">+ domicilio desde ${cop(minDom)}${falta > 0 ? ` · te faltan ${cop(falta)} para el pedido mínimo de ${cop(cfg.minimo)}` : ''}</p>
+    <button class="pri" id="pedir" ${falta > 0 || !ab ? 'disabled' : ''}>${ab ? 'Pedir a domicilio' : proximaApertura(cfg)}</button>`;
+}
+
+/* ── Datos de entrega ─────────────────────────────── */
+function checkout() {
+  const cfg = estado.cfg, ls = lineas(), st = subtotal(ls), yo = LS.get('cliente', {});
+  const alcohol = ls.some(l => l.alcohol);
+  const porWa = estado.modo === 'whatsapp';
+  abrir(`<h2>Datos de entrega</h2><form id="fped" novalidate>
+    <div class="two">
+      <label class="campo">Nombre<input name="nombre" required value="${esc(yo.nombre)}" autocomplete="name"></label>
+      <label class="campo" id="cTel">Celular<input name="tel" required inputmode="tel" value="${esc(yo.tel)}" autocomplete="tel" placeholder="300 123 4567"><span class="ayuda" id="eTel"></span></label>
+    </div>
+    <label class="campo">Dirección<input name="dir" required value="${esc(yo.dir)}" placeholder="Calle 24 # 10-15" autocomplete="street-address"></label>
+    <label class="campo">Barrio y punto de referencia<input name="ref" value="${esc(yo.ref)}" placeholder="Frente al parque, casa de portón verde"></label>
+    <label class="campo">Zona<select name="zona">${cfg.zonas.map((z, i) => `<option value="${i}" ${yo.zona == i ? 'selected' : ''}>${esc(z.n)} · ${cop(z.v)}</option>`).join('')}</select></label>
+    <div class="two">
+      <label class="campo">Forma de pago<select name="pago"><option>Efectivo</option><option>Nequi</option><option>Transferencia</option></select></label>
+      <label class="campo" id="cPaga">¿Con cuánto pagas?<input name="paga" type="number" min="0" step="1000" inputmode="numeric" placeholder="Para llevarte el cambio"></label>
+    </div>
+    <label class="campo">Notas para el café<textarea name="notas" rows="2" placeholder="Sabor del jugo, pizza mitad y mitad, sin cebolla…"></textarea></label>
+    ${alcohol ? `<label class="check"><input type="checkbox" name="mayor" required> Soy mayor de edad y mostraré mi documento al recibir.</label>` : ''}
+    <div class="li"><span>Productos</span><span>${cop(st)}</span></div>
+    <div class="li"><span>Domicilio</span><span id="cDom"></span></div>
+    <div class="tot"><span>Total</span><span id="cTot"></span></div>
+    ${porWa ? '<p class="small mut sans">Al confirmar se abrirá WhatsApp con tu pedido listo para enviar al café.</p>' : ''}
+    <div class="btns"><button class="pri" style="flex:1">${porWa ? 'Enviar por WhatsApp' : 'Confirmar pedido'}</button><button type="button" class="sec" data-cerrar>Seguir comprando</button></div>
+  </form>`);
+  const f = $('#fped');
+  const calc = () => {
+    const z = cfg.zonas[+f.zona.value] || { v: 0 };
+    $('#cDom').textContent = cop(z.v); $('#cTot').textContent = cop(st + z.v);
+    $('#cPaga').hidden = f.pago.value !== 'Efectivo';
+  };
+  calc(); f.zona.onchange = calc; f.pago.onchange = calc;
+
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    const tel = celular(d.tel);
+    $('#cTel').classList.toggle('error', !tel);
+    $('#eTel').textContent = tel ? '' : 'Escribe un celular de 10 dígitos, por ejemplo 300 123 4567.';
+    for (const k of ['nombre', 'dir']) if (!String(d[k] || '').trim()) { f[k].focus(); return toast('Falta llenar: ' + (k === 'dir' ? 'dirección' : 'nombre')); }
+    if (!tel) return f.tel.focus();
+    if (alcohol && !f.mayor.checked) return toast('Debes confirmar que eres mayor de edad.');
+    if (!abierto(estado.cfg)) { cerrar(); renderTienda(); return toast('El café acaba de cerrar. ' + proximaApertura(estado.cfg) + '.'); }
+    const ls2 = lineas(), st2 = subtotal(ls2);
+    if (st2 < estado.cfg.minimo) { cerrar(); renderTienda(); return toast('Tu pedido no alcanza el mínimo.'); }
+
+    const z = cfg.zonas[+f.zona.value] || { n: '', v: 0 };
+    const codigo = String(Math.floor(1000 + Math.random() * 9000));
+    const o = {
+      id: 'p' + idAleatorio(), codigo, creado: Date.now(), estado: 'recibido',
+      cliente: { nombre: d.nombre.trim(), tel, dir: d.dir.trim(), ref: (d.ref || '').trim(), zona: z.n },
+      items: ls2.map(({ id, nombre, precio, cant }) => ({ id, nombre, precio, cant })),
+      subtotal: st2, domicilio: z.v, total: st2 + z.v,
+      pago: d.pago, paga: d.pago === 'Efectivo' ? (+d.paga || 0) : 0,
+      notas: (d.notas || '').trim(), repartidor: ''
+    };
+    LS.set('cliente', { nombre: o.cliente.nombre, tel, dir: o.cliente.dir, ref: o.cliente.ref, zona: f.zona.value });
+
+    if (porWa) {
+      const url = waLink(estado.cfg.whatsapp, textoPedido(o));
+      if (!window.open(url, '_blank')) location.href = url;
+      carrito = {}; guardarCarrito(); cerrar(); renderTienda();
+      return toast('Envía el mensaje en WhatsApp para confirmar tu pedido.');
+    }
+    const b = f.querySelector('.pri'); b.disabled = true; b.textContent = 'Enviando…';
+    try {
+      await store.pedido(o);
+      LS.set('mis', [o.id, ...LS.get('mis', [])].slice(0, 10));
+      carrito = {}; guardarCarrito(); cerrar();
+      location.hash = '#mis-pedidos';
+      toast('¡Pedido #' + codigo + ' enviado al café!');
+      render();
+    } catch (err) {
+      console.error(err); b.disabled = false; b.textContent = 'Confirmar pedido';
+      toast('No se pudo enviar el pedido. Revisa tu conexión e inténtalo de nuevo.');
+    }
+  };
+}
+
+/* ── Seguimiento ──────────────────────────────────── */
+function renderSeg() {
+  const mis = LS.get('mis', []);
+  const ms = mis.map(id => estado.pedidos.find(o => o.id === id)).filter(Boolean);
+  const activos = ms.filter(o => !['entregado', 'cancelado'].includes(o.estado)).length;
+  $('#navMis').hidden = estado.modo === 'whatsapp' || !mis.length;
+  $('#nMis').hidden = !activos; $('#nMis').textContent = activos;
+  $('#seg').innerHTML = ms.length ? ms.map(o => {
+    const k = FLUJO.findIndex(f => f[0] === o.estado);
+    return `<div class="pedido">
+      <div class="row"><h3>Pedido #${esc(o.codigo)}</h3><span class="tag ${o.estado === 'cancelado' ? 'x' : ''}">${esc(NOMBRE[o.estado] || o.estado)}</span></div>
+      <p class="mut small sans" style="margin:4px 0">${hora(o.creado)} · ${esc(resumen(o))}</p>
+      ${o.estado === 'cancelado'
+        ? '<p class="sans">El café canceló este pedido. Escríbenos si tienes dudas.</p>'
+        : `<div class="steps">${FLUJO.map((f, i) => `<div class="${i <= k ? 'ok' : ''}">${f[1]}</div>`).join('')}</div>`}
+      ${o.estado === 'en_camino' && o.repartidor ? `<p class="sans"><b>${esc(o.repartidor)}</b> va en camino con tu pedido.</p>` : ''}
+      <div class="row sans"><span>Total a pagar (${esc(o.pago)})</span><strong>${cop(o.total)}</strong></div>
+      ${!['entregado', 'cancelado'].includes(o.estado) && estado.cfg.whatsapp
+        ? `<div class="btns"><a class="wa" href="${waLink(estado.cfg.whatsapp, (o.estado === 'recibido' ? textoPedido(o) : `Hola, quiero preguntar por mi pedido #${o.codigo}`))}" target="_blank" rel="noopener">Escribir al café por WhatsApp</a></div>` : ''}
+    </div>`;
+  }).join('') : `<div class="empty sans">${mis.length ? 'Cargando tus pedidos…' : 'Aún no has hecho pedidos desde este celular.'}</div>`;
+}
+
+/* ── General ──────────────────────────────────────── */
+function renderAviso() {
+  const a = $('#aviso');
+  a.classList.toggle('mal', !!estado.error);
+  a.textContent = estado.error || (estado.modo === 'local'
+    ? 'Modo de prueba: los pedidos se guardan solo en este navegador. Abre cafe.html en otra pestaña para verlos como el café.'
+    : '');
+}
+function render() { renderAviso(); renderTienda(); renderSeg(); }
+
+function ruta() {
+  let v = location.hash.slice(1);
+  if (!['tienda', 'mis-pedidos'].includes(v)) v = 'tienda';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('nav a[data-v]').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  scrollTo(0, 0);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.cat) { cat = d.cat; renderTienda(); return $('#cats').scrollIntoView({ block: 'nearest' }); }
+  if (d.mas) { carrito[d.mas] = (carrito[d.mas] || 0) + 1; guardarCarrito(); return renderTienda(); }
+  if (d.menos) { carrito[d.menos]--; if (carrito[d.menos] <= 0) delete carrito[d.menos]; guardarCarrito(); return renderTienda(); }
+  if (b.id === 'tgl') { $('#carrito').classList.toggle('min'); return renderCarrito(); }
+  if (b.id === 'pedir') return checkout();
+});
+// El carrito también se sincroniza entre pestañas del mismo navegador.
+addEventListener('storage', e => { if (e.key === 'cdc_carrito') { carrito = LS.get('carrito', {}); renderTienda(); } });
+
+addEventListener('hashchange', ruta);
+ruta();
+conectar('cliente', render);
+setInterval(() => { if (!document.hidden) renderTienda(); }, 60000);   // abre/cierra según la hora
+});
+</script>
+</body>
+</html>

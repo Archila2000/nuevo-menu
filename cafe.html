@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Café del Cedro</title>
+<link rel="icon" href="logo-arbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="domicilios.css">
+<style>
+.login { max-width: 400px; margin: 40px auto; background: var(--white); border-radius: 18px; padding: 24px; box-shadow: 0 2px 14px var(--shadow); }
+.login h1 { font-size: 30px; margin-bottom: 14px; }
+.login .pri { width: 100%; }
+
+.barra { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.barra h1 { font-size: 36px; margin-right: auto; }
+.timbre { background: var(--acc); color: var(--cafe-dark); }
+.timbre.on { background: var(--ok-bg); color: var(--ok); }
+
+.stats { display: flex; gap: 28px; flex-wrap: wrap; margin: 10px 0 20px; font-family: var(--sans); }
+.stats b { display: block; font: 700 italic 30px 'Ibarra Real Nova', serif; }
+.stats span { font-size: 13px; color: var(--cafe-light); }
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.col { background: var(--cream); border-radius: 16px; padding: 10px; }
+.col > h2 { font-size: 19px; padding: 6px 6px 10px; display: flex; justify-content: space-between; }
+.col .pedido { padding: 12px; margin-bottom: 10px; }
+.col .pedido h3 { font-size: 18px; }
+.col .btns button, .col .btns a { min-height: 40px; padding: 0 12px; font-size: 14px; }
+.pedido.nuevo { border: 2px solid var(--acc); animation: latido 1.4s ease-in-out 3; }
+@keyframes latido { 50% { box-shadow: 0 0 0 6px rgba(244, 180, 60, .35); } }
+@media (max-width: 1000px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .board { grid-template-columns: 1fr; } }
+
+table { width: 100%; border-collapse: collapse; font: 15px var(--sans); background: var(--white); border-radius: 14px; overflow: hidden; }
+th { text-align: left; font-size: 13px; color: var(--cafe-light); font-weight: 600; }
+th, td { padding: 10px; border-bottom: 1px solid var(--cream); vertical-align: middle; }
+td.n { text-align: right; white-space: nowrap; }
+td img { width: 52px; height: 40px; object-fit: cover; border-radius: 8px; display: block; background: var(--cream); }
+.acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.acts button { min-height: 40px; padding: 0 12px; font-size: 14px; }
+tr.pausado td { opacity: .55; }
+@media (max-width: 700px) {
+  table { font-size: 14px; }
+  thead { display: none; }
+  tr { display: grid; grid-template-columns: 60px 1fr; gap: 2px 10px; padding: 10px; border-bottom: 1px solid var(--cream); }
+  td { border: 0; padding: 2px 0; }
+  td:first-child { grid-row: span 4; }
+  td.n { text-align: left; }
+  .acts { justify-content: flex-start; }
+}
+.panel { background: var(--white); border-radius: 18px; padding: 20px; box-shadow: 0 2px 12px var(--shadow); max-width: 760px; }
+.prev { width: 100%; max-width: 220px; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; background: var(--cream); display: block; margin-bottom: 12px; }
+.config { background: var(--cream); border-radius: 14px; padding: 16px; font: 15px/1.5 var(--sans); }
+.config code { background: var(--white); padding: 1px 6px; border-radius: 6px; }
+</style>
+<script src="firebase-config.js"></script>
+<script src="domicilios.js" defer></script>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#pedidos"><img src="logo-arbol.png" alt=""><span><b>Café del Cedro</b><small>PANEL DEL CAFÉ</small></span></a>
+  <nav id="nav" hidden>
+    <a href="#pedidos" data-v="pedidos">Pedidos<span class="badge" id="nNew" hidden></span></a>
+    <a href="#reparto" data-v="reparto">Domiciliario</a>
+    <a href="#productos" data-v="productos">Productos</a>
+    <a href="#ajustes" data-v="ajustes">Ajustes</a>
+    <button id="salir" hidden>Salir</button>
+  </nav>
+</div></header>
+<div id="aviso" class="aviso"></div>
+
+<main class="wrap band">
+
+<section id="v-cargando" class="view"><div class="empty">Cargando…</div></section>
+
+<section id="v-login" class="view">
+  <form class="login" id="flogin">
+    <h1>Entrar al panel</h1>
+    <label class="campo">Correo<input name="correo" type="email" required autocomplete="username"></label>
+    <label class="campo">Contraseña<input name="clave" type="password" required autocomplete="current-password"></label>
+    <p class="alerta" id="eLogin" hidden></p>
+    <button class="pri">Entrar</button>
+    <p class="small mut sans" style="margin-bottom:0">Las cuentas del café se crean en la consola de Firebase (ver DOMICILIOS.md).</p>
+  </form>
+</section>
+
+<section id="v-sinNube" class="view"><div class="panel">
+  <h1 style="font-size:30px;margin-bottom:12px">Falta conectar la base de datos</h1>
+  <div class="config">
+    <p style="margin-top:0">Este panel necesita Firebase para recibir pedidos en tiempo real. Mientras tanto, la tienda (<code>domicilios.html</code>) envía cada pedido por WhatsApp al número del café.</p>
+    <p style="margin-bottom:0">Sigue los pasos de <code>DOMICILIOS.md</code> y pega la configuración en <code>firebase-config.js</code>. Para probar sin internet, abre los archivos desde tu computador.</p>
+  </div>
+</div></section>
+
+<section id="v-pedidos" class="view">
+  <div class="barra">
+    <h1>Pedidos</h1>
+    <button class="timbre" id="timbre">🔔 Activar sonido y avisos</button>
+  </div>
+  <p class="small mut sans" id="timbreAyuda">Actívalo al abrir el panel: sonará cada vez que entre un pedido y se repetirá mientras haya pedidos sin atender. Deja esta pestaña abierta.</p>
+  <div class="stats" id="stats"></div>
+  <div id="board" class="board"></div>
+  <h2 style="font-size:22px;margin:28px 0 10px">Entregados y cancelados hoy</h2>
+  <div id="hechos"></div>
+</section>
+
+<section id="v-reparto" class="view"><div style="max-width:760px">
+  <h1 style="font-size:36px">Domiciliario</h1>
+  <label class="campo" style="max-width:340px">Tu nombre<input id="repNombre" placeholder="Ej.: Andrés" autocomplete="given-name"></label>
+  <h2 style="font-size:24px;margin:22px 0 10px">Mis entregas</h2><div id="mios"></div>
+  <h2 style="font-size:24px;margin:22px 0 10px">Listos para recoger en el café</h2><div id="listos"></div>
+</div></section>
+
+<section id="v-productos" class="view">
+  <div class="barra"><h1>Productos</h1><button class="pri" id="nuevoProd">Agregar producto</button></div>
+  <p class="mut sans small">Un producto pausado no aparece en la tienda (por ejemplo, cuando se acaba).</p>
+  <div id="subir"></div>
+  <table><thead><tr><th></th><th>Producto</th><th>Categoría</th><th style="text-align:right">Precio</th><th></th></tr></thead><tbody id="tprod"></tbody></table>
+</section>
+
+<section id="v-ajustes" class="view">
+  <h1 style="font-size:36px;margin-bottom:14px">Ajustes de domicilios</h1>
+  <form class="panel" id="fcfg">
+    <div class="two">
+      <label class="campo">WhatsApp del café<input name="whatsapp" inputmode="tel" placeholder="316 648 2127"><span class="ayuda">Recibe los pedidos cuando no hay base de datos y los mensajes de los clientes.</span></label>
+      <label class="campo">Pedido mínimo (COP)<input name="minimo" type="number" min="0" step="500"></label>
+    </div>
+    <label class="campo">Zonas y costo del domicilio<textarea name="zonas" rows="4"></textarea><span class="ayuda">Una por línea: nombre = precio. Ejemplo: Centro = 3000</span></label>
+    <div class="two">
+      <label class="campo">Abre a las<input name="abre" type="time" required></label>
+      <label class="campo">Cierra a las<input name="cierra" type="time" required></label>
+    </div>
+    <p class="campo" style="margin-bottom:6px">Días cerrado</p>
+    <div class="dias" id="dias"></div>
+    <label class="check"><input type="checkbox" name="forzar"> Recibir pedidos fuera del horario (para hacer pruebas)</label>
+    <button class="pri">Guardar ajustes</button>
+  </form>
+</section>
+</main>
+
+<div id="modal" class="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+addEventListener('DOMContentLoaded', () => {
+const { $, esc, cop, LS, slug, toast, abrir, cerrar, waLink, DIAS, FLUJO, NOMBRE, resumen, esHoy, hora,
+        estado, ordenados, conectar, store, revisarPedido } = Cedro;
+
+const SIG = { recibido: ['preparando', 'Empezar a preparar'], preparando: ['listo', 'Marcar listo'] };
+const confirmando = new Set();          // botones "¿Seguro?" pendientes; sobreviven a los redibujados
+const fallo = e => { console.error(e); toast('No se pudo guardar. Revisa tu conexión o tus permisos.'); };
+
+/* ── Avisos de pedidos nuevos ─────────────────────── */
+let sonido = false, audio = null, conocidos = null, wakeLock = null;
+function campana() {
+  if (!sonido || !audio) return;
+  [880, 1175, 1568].forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.18;
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.75);
+  });
+}
+async function activarAvisos() {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); } catch (e) { console.error(e); }
+  sonido = true; campana();
+  if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
+  pedirPantallaEncendida();
+  renderTimbre();
+  toast('Avisos activados');
+}
+async function pedirPantallaEncendida() {
+  try { if ('wakeLock' in navigator && !document.hidden) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (sonido && !document.hidden) pedirPantallaEncendida(); });
+function renderTimbre() {
+  const b = $('#timbre');
+  b.classList.toggle('on', sonido);
+  b.textContent = sonido ? '🔔 Sonido activado' : '🔔 Activar sonido y avisos';
+  $('#timbreAyuda').hidden = sonido;
+}
+function revisarNuevos() {
+  if (!estado.pedidosCargados) return;
+  const rec = estado.pedidos.filter(o => o.estado === 'recibido');
+  if (conocidos) {
+    const nuevos = rec.filter(o => !conocidos.has(o.id));
+    if (nuevos.length) {
+      campana();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        nuevos.forEach(o => { try { new Notification('Nuevo pedido #' + o.codigo, { body: resumen(o) + ' · ' + cop(o.total), icon: 'logo-arbol.png', tag: o.id }); } catch (e) {} });
+      }
+    }
+  } else conocidos = new Set();
+  estado.pedidos.forEach(o => conocidos.add(o.id));
+  document.title = (rec.length ? `(${rec.length}) ` : '') + 'Panel · Café del Cedro';
+}
+// Mientras haya pedidos sin atender, vuelve a sonar cada 30 segundos.
+setInterval(() => { if (estado.pedidos.some(o => o.estado === 'recibido')) campana(); }, 30000);
+
+/* ── Pedidos ──────────────────────────────────────── */
+function tarjeta(o, acciones) {
+  const problemas = revisarPedido(o);
+  return `<div class="pedido ${o.estado === 'recibido' ? 'nuevo' : ''}">
+    <div class="row"><h3>#${esc(o.codigo)}</h3><span class="mut small sans">${hora(o.creado)}</span></div>
+    <div class="sans"><b>${esc(o.cliente.nombre)}</b> · <span class="mut">${esc(o.cliente.zona)}</span></div>
+    <ul>${(o.items || []).map(l => `<li>${esc(l.cant)} × ${esc(l.nombre)}</li>`).join('')}</ul>
+    ${o.notas ? `<div class="small sans">Nota: ${esc(o.notas)}</div>` : ''}
+    ${problemas.length ? `<div class="alerta">Revisar antes de aceptar: ${problemas.map(esc).join('; ')}</div>` : ''}
+    <div class="row sans"><span class="small mut">${esc(o.pago)}${o.paga ? ' · paga con ' + cop(o.paga) : ''}</span><strong class="nw">${cop(o.total)}</strong></div>
+    ${o.repartidor ? `<div class="small sans">Lleva: <b>${esc(o.repartidor)}</b></div>` : ''}
+    ${acciones}
+  </div>`;
+}
+function renderPedidos() {
+  const act = estado.pedidos.filter(o => !['entregado', 'cancelado'].includes(o.estado));
+  const dia = estado.pedidos.filter(o => esHoy(o.creado));
+  const nuevos = estado.pedidos.filter(o => o.estado === 'recibido').length;
+  $('#nNew').hidden = !nuevos; $('#nNew').textContent = nuevos;
+  const vendido = dia.filter(o => o.estado === 'entregado').reduce((s, o) => s + (+o.subtotal || 0), 0);
+  $('#stats').innerHTML = `<div><b>${dia.length}</b><span>pedidos hoy</span></div><div><b>${act.length}</b><span>en curso</span></div><div><b class="nw">${cop(vendido)}</b><span>vendido hoy (sin domicilios)</span></div>`;
+  $('#board').innerHTML = FLUJO.slice(0, 4).map(([k, n]) => {
+    const ls = act.filter(o => o.estado === k);
+    return `<div class="col"><h2><span>${n}</span><span class="mut">${ls.length}</span></h2>${ls.map(o => tarjeta(o, `<div class="btns">
+      ${SIG[k] ? `<button class="pri" data-est="${esc(o.id)}" data-a="${SIG[k][0]}">${SIG[k][1]}</button>` : ''}
+      ${k !== 'en_camino' ? `<button class="dan" data-cancel="${esc(o.id)}">${confirmando.has('c' + o.id) ? '¿Seguro? Toca otra vez' : 'Cancelar'}</button>` : ''}
+      <a href="${waLink(o.cliente.tel)}" target="_blank" rel="noopener">WhatsApp</a></div>`)).join('') || '<p class="mut small sans" style="padding:0 6px">Nada por ahora.</p>'}</div>`;
+  }).join('');
+  const h = dia.filter(o => ['entregado', 'cancelado'].includes(o.estado));
+  $('#hechos').innerHTML = h.length
+    ? `<table><thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Domiciliario</th><th style="text-align:right">Total</th></tr></thead><tbody>${h.map(o => `<tr><td>#${esc(o.codigo)} · ${hora(o.creado)}</td><td>${esc(o.cliente.nombre)}</td><td>${esc(NOMBRE[o.estado])}</td><td>${esc(o.repartidor)}</td><td class="n">${cop(o.total)}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="mut sans">Todavía no hay pedidos cerrados hoy.</p>';
+}
+
+/* ── Domiciliario ─────────────────────────────────── */
+function renderReparto() {
+  const yo = $('#repNombre').value.trim();
+  const mapa = o => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${o.cliente.dir}, ${o.cliente.ref}, Charalá, Santander`);
+  const mios = estado.pedidos.filter(o => o.estado === 'en_camino' && yo && o.repartidor === yo);
+  $('#mios').innerHTML = mios.length ? mios.map(o => `<div class="pedido">
+    <div class="row"><h3>#${esc(o.codigo)} · ${esc(o.cliente.nombre)}</h3><span class="tag">En camino</span></div>
+    <p class="sans" style="margin:6px 0"><b>${esc(o.cliente.dir)}</b><br><span class="mut">${esc(o.cliente.ref)} · ${esc(o.cliente.zona)}</span></p>
+    <p class="small sans" style="margin:0">Celular: ${esc(o.cliente.tel)} · ${esc(resumen(o))}</p>
+    <div class="row sans" style="margin-top:8px"><span>Cobrar (${esc(o.pago)})</span><strong>${cop(o.total)}</strong></div>
+    ${o.pago === 'Efectivo' && o.paga > o.total ? `<p class="small sans" style="margin:2px 0">Paga con ${cop(o.paga)}: lleva <b>${cop(o.paga - o.total)}</b> de cambio.</p>` : ''}
+    <div class="btns"><a href="${mapa(o)}" target="_blank" rel="noopener">Abrir en Maps</a><a href="${waLink(o.cliente.tel)}" target="_blank" rel="noopener">WhatsApp</a><button class="ok" data-est="${esc(o.id)}" data-a="entregado">Entregado</button></div>
+  </div>`).join('') : `<p class="mut sans">${yo ? 'No tienes entregas en curso.' : 'Escribe tu nombre para ver tus entregas.'}</p>`;
+  const ls = estado.pedidos.filter(o => o.estado === 'listo');
+  $('#listos').innerHTML = ls.length
+    ? ls.map(o => tarjeta(o, `<div class="btns"><button class="pri" data-tomar="${esc(o.id)}">Tomar este pedido</button></div>`)).join('')
+    : '<p class="mut sans">No hay pedidos esperando domiciliario.</p>';
+}
+
+/* ── Productos ────────────────────────────────────── */
+function renderProductos() {
+  $('#subir').innerHTML = estado.modo === 'nube' && !estado.cartaEnNube
+    ? `<div class="alerta" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">La tienda está mostrando la carta base. Súbela a la base de datos para poder editar precios y pausar productos.<button class="pri" id="subirCarta">Subir carta</button></div>` : '';
+  $('#tprod').innerHTML = ordenados().map(p => `<tr class="${p.activo === false ? 'pausado' : ''}">
+    <td>${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : '<img src="logo-arbol.png" alt="" style="object-fit:contain;padding:6px">'}</td>
+    <td><b>${esc(p.nombre)}</b>${p.activo === false ? ' <span class="tag x">Pausado</span>' : ''}<div class="small mut">${esc(p.desc)}</div></td>
+    <td>${esc(p.cat)}${p.grupo ? ' · ' + esc(p.grupo) : ''}</td>
+    <td class="n">${cop(p.precio)}</td>
+    <td><div class="acts">
+      <button class="sec" data-edit="${esc(p.id)}">Editar</button>
+      <button class="sec" data-pausa="${esc(p.id)}">${p.activo === false ? 'Activar' : 'Pausar'}</button>
+      <button class="dan" data-del="${esc(p.id)}">${confirmando.has('d' + p.id) ? '¿Borrar?' : 'Borrar'}</button>
+    </div></td></tr>`).join('') || '<tr><td colspan="5" class="mut">No hay productos todavía.</td></tr>';
+}
+function editar(p) {
+  const cats = [...new Set(estado.productos.map(x => x.cat))], grupos = [...new Set(estado.productos.map(x => x.grupo).filter(Boolean))];
+  p = p || { id: '', nombre: '', cat: cats[0] || 'Bebidas', grupo: '', precio: '', desc: '', img: '', imgPos: '', activo: true };
+  abrir(`<h2>${p.id ? 'Editar producto' : 'Nuevo producto'}</h2><form id="fprod">
+    <label class="campo">Nombre<input name="nombre" required value="${esc(p.nombre)}"></label>
+    <div class="two">
+      <label class="campo">Categoría<input name="cat" required list="lcats" value="${esc(p.cat)}"><datalist id="lcats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+      <label class="campo">Grupo (opcional)<input name="grupo" list="lgrupos" value="${esc(p.grupo)}"><datalist id="lgrupos">${grupos.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
+    </div>
+    <label class="campo">Precio (COP)<input name="precio" type="number" min="0" step="100" required value="${esc(p.precio)}"></label>
+    <label class="campo">Descripción<textarea name="desc" rows="3">${esc(p.desc)}</textarea></label>
+    <label class="campo">Foto<input name="img" value="${esc(p.img)}" placeholder="pizza02.jpg o https://…"><span class="ayuda">Nombre de un archivo de la carpeta de la carta, o una dirección de internet.</span></label>
+    <img class="prev" id="prev" alt="">
+    <div class="btns"><button class="pri" style="flex:1">Guardar</button><button type="button" class="sec" data-cerrar>Cancelar</button></div>
+  </form>`);
+  const f = $('#fprod'), prev = () => { $('#prev').src = f.img.value.trim() || 'logo-arbol.png'; };
+  prev(); f.img.oninput = prev;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    let id = p.id || slug(d.nombre) || 'producto';
+    if (!p.id) while (estado.productos.some(x => x.id === id)) id += '-2';
+    const n = { ...p, id, nombre: d.nombre.trim(), cat: d.cat.trim(), grupo: d.grupo.trim(), precio: +d.precio,
+                desc: d.desc.trim(), img: d.img.trim(), orden: p.orden ?? Math.max(0, ...estado.productos.map(x => (x.orden ?? 0) + 1)) };
+    try { await store.producto(n); cerrar(); toast('Producto guardado'); } catch (err) { fallo(err); }
+  };
+}
+
+/* ── Ajustes ──────────────────────────────────────── */
+$('#dias').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => `<label><input type="checkbox" name="cerrado" value="${i}"> ${DIAS[i]}</label>`).join('');
+function renderAjustes() {
+  const f = $('#fcfg'), c = estado.cfg;
+  if (f.contains(document.activeElement)) return;      // no pisar lo que se está escribiendo
+  f.whatsapp.value = c.whatsapp || '';
+  f.minimo.value = c.minimo;
+  f.zonas.value = c.zonas.map(z => z.n + ' = ' + z.v).join('\n');
+  f.abre.value = c.abre; f.cierra.value = c.cierra;
+  f.querySelectorAll('[name=cerrado]').forEach(x => { x.checked = (c.cerrado || []).includes(+x.value); });
+  f.forzar.checked = !!c.forzar;
+}
+$('#fcfg').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  const zonas = f.zonas.value.split('\n').map(l => l.split('=')).filter(x => x.length === 2 && x[0].trim())
+    .map(([n, v]) => ({ n: n.trim(), v: +v.replace(/\D/g, '') || 0 }));
+  if (!zonas.length) return toast('Escribe al menos una zona, por ejemplo: Centro = 3000');
+  if (f.abre.value >= f.cierra.value) return toast('La hora de cierre debe ser después de la de apertura.');
+  const cfg = {
+    whatsapp: f.whatsapp.value.replace(/\D/g, ''), minimo: +f.minimo.value || 0, zonas,
+    abre: f.abre.value, cierra: f.cierra.value,
+    cerrado: [...f.querySelectorAll('[name=cerrado]:checked')].map(x => +x.value),
+    forzar: f.forzar.checked
+  };
+  try { await store.config(cfg); document.activeElement.blur(); toast('Ajustes guardados'); } catch (err) { fallo(err); }
+};
+
+/* ── Vistas y acceso ──────────────────────────────── */
+const VISTAS = ['pedidos', 'reparto', 'productos', 'ajustes'];
+function vistaActual() {
+  if (estado.modo === 'cargando') return 'cargando';
+  if (estado.modo === 'whatsapp') return 'sinNube';
+  if (estado.modo === 'nube' && !estado.usuario) return 'login';
+  const v = location.hash.slice(1);
+  return VISTAS.includes(v) ? v : 'pedidos';
+}
+let vistaPrevia = '';
+function ruta() {
+  const v = vistaActual();
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  $('#nav').hidden = !VISTAS.includes(v);
+  $('#salir').hidden = estado.modo !== 'nube';
+  if (v !== vistaPrevia) { scrollTo(0, 0); vistaPrevia = v; }
+}
+function render() {
+  const a = $('#aviso');
+  a.classList.toggle('mal', !!estado.error);
+  a.textContent = estado.error || (estado.modo === 'local' ? 'Modo de prueba: sin contraseña y con datos solo en este navegador. Abre domicilios.html en otra pestaña para hacer pedidos.' : '');
+  ruta();
+  if (!VISTAS.includes(vistaActual())) return;
+  revisarNuevos(); renderPedidos(); renderReparto(); renderProductos(); renderAjustes();
+}
+
+$('#flogin').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector('button'), err = $('#eLogin');
+  b.disabled = true; err.hidden = true;
+  try { await store.entrar(f.correo.value.trim(), f.clave.value); f.reset(); }
+  catch (x) {
+    console.error(x);
+    err.textContent = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(x.code)
+      ? 'Correo o contraseña incorrectos.' : x.code === 'auth/too-many-requests' ? 'Demasiados intentos. Espera unos minutos.' : 'No se pudo entrar. Revisa tu conexión.';
+    err.hidden = false;
+  }
+  b.disabled = false;
+};
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (b.id === 'timbre') return activarAvisos();
+  if (b.id === 'salir') { conocidos = null; return store.salir(); }
+  // Antes de subir la carta, editar un producto crearía una carta con ese único producto.
+  if ((b.id === 'nuevoProd' || d.edit || d.pausa || d.del) && estado.modo === 'nube' && !estado.cartaEnNube) return toast('Primero pulsa «Subir carta».');
+  if (b.id === 'nuevoProd') return editar();
+  try {
+    if (b.id === 'subirCarta') { b.disabled = true; await store.subirCarta(); toast('Carta subida'); }
+    if (d.est) {
+      b.disabled = true;
+      const patch = { estado: d.a };
+      if (d.a === 'entregado') patch.entregado = Date.now();
+      await store.actualizar(d.est, patch); toast(NOMBRE[d.a]);
+    }
+    if (d.cancel) {
+      if (confirmando.has('c' + d.cancel)) { confirmando.delete('c' + d.cancel); await store.actualizar(d.cancel, { estado: 'cancelado' }); toast('Pedido cancelado'); }
+      else { confirmando.add('c' + d.cancel); renderPedidos(); setTimeout(() => { confirmando.delete('c' + d.cancel); renderPedidos(); }, 6000); }
+    }
+    if (d.tomar) {
+      const yo = $('#repNombre').value.trim();
+      if (!yo) { $('#repNombre').focus(); return toast('Escribe tu nombre primero'); }
+      b.disabled = true;
+      await store.actualizar(d.tomar, { estado: 'en_camino', repartidor: yo }); toast('Pedido tomado: ¡buen viaje!');
+    }
+    if (d.edit) editar(estado.productos.find(p => p.id === d.edit));
+    if (d.pausa) { const p = estado.productos.find(x => x.id === d.pausa); await store.producto({ ...p, activo: p.activo === false }); }
+    if (d.del) {
+      if (confirmando.has('d' + d.del)) { confirmando.delete('d' + d.del); await store.borrarProducto(d.del); toast('Producto borrado'); }
+      else { confirmando.add('d' + d.del); renderProductos(); setTimeout(() => { confirmando.delete('d' + d.del); renderProductos(); }, 6000); }
+    }
+  } catch (err) { b.disabled = false; fallo(err); }
+});
+
+$('#repNombre').value = LS.get('rep', '');
+$('#repNombre').addEventListener('input', e => { LS.set('rep', e.target.value); renderReparto(); });
+addEventListener('hashchange', ruta);
+renderTimbre();
+ruta();
+conectar('cafe', render);
+});
+</script>
+</body>
+</html>

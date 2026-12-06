@@ -1,0 +1,126 @@
+/* Café del Cedro · domicilios: estilos compartidos por domicilios.html y cafe.html.
+   Misma paleta y tipografía que la carta (index.html). */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+
+:root {
+  --cafe-dark:   #3E2723;
+  --cafe-medium: #5D4037;
+  --cafe-light:  #8D6E63;
+  --cafe-soft:   #A1887F;
+  --cream:       #EFEBE9;
+  --cream-light: #FAF7F5;
+  --beige:       #D7CCC8;
+  --white:       #FFFFFF;
+  --ok:          #2E7D32;
+  --ok-bg:       #E6F2E7;
+  --red:         #B3261E;
+  --red-bg:      #FBE4E1;
+  --acc:         #F4B43C;
+  --shadow:      rgba(62, 39, 35, .12);
+  --sans:        'Helvetica Neue', Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  font: 17px/1.5 'Ibarra Real Nova', Georgia, serif;
+  background: var(--cream-light);
+  color: var(--cafe-dark);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1, h2, h3 { font-weight: 700; font-style: italic; line-height: 1.15; margin: 0; text-wrap: balance; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; font-size: 16px; color: inherit; }
+button {
+  cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 0 16px;
+  font-family: var(--sans); font-weight: 600; font-size: 15px;
+}
+button:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+
+.pri { background: var(--cafe-dark); color: var(--white); }
+.pri:hover:not(:disabled) { background: var(--cafe-medium); }
+.sec { background: transparent; border: 1.5px solid var(--beige); color: var(--cafe-dark); }
+.dan { background: transparent; color: var(--red); border: 1.5px solid var(--beige); }
+.ok  { background: var(--ok); color: var(--white); }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 max(4vw, 16px); }
+.band { padding-top: clamp(20px, 3.5vw, 40px); padding-bottom: clamp(20px, 3.5vw, 40px); }
+.mut { color: var(--cafe-light); }
+.small { font-size: 14px; }
+.nw { white-space: nowrap; }
+.sans { font-family: var(--sans); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.empty { padding: 28px 10px; text-align: center; color: var(--cafe-light); }
+[hidden] { display: none !important; }
+.view { display: none; }
+.view.on { display: block; }
+
+/* ── Barra superior ───────────────────────────────── */
+.top { background: var(--cafe-dark); color: var(--cream); position: sticky; top: 0; z-index: 20; }
+.top .wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; }
+.brand img { width: 42px; height: 42px; background: var(--cream); border-radius: 50%; padding: 5px; object-fit: contain; }
+.brand b { font-style: italic; font-size: 22px; display: block; line-height: 1; }
+.brand small { color: var(--beige); font-family: var(--sans); font-size: 12px; letter-spacing: .04em; }
+.top nav { display: flex; gap: 4px; overflow-x: auto; }
+.top nav a, .top nav button {
+  color: var(--cream); text-decoration: none; padding: 10px 12px; border-radius: 10px; background: none;
+  font-family: var(--sans); font-weight: 600; white-space: nowrap; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center;
+}
+.top nav a.on { background: var(--cream); color: var(--cafe-dark); }
+.badge { background: var(--acc); color: var(--cafe-dark); border-radius: 99px; padding: 0 7px; font-size: 12px; margin-left: 5px; font-family: var(--sans); font-weight: 700; }
+.aviso { font: 600 13px/1.4 var(--sans); text-align: center; padding: 7px 16px; background: var(--cream); color: var(--cafe-medium); }
+.aviso:empty { display: none; }
+.aviso.mal { background: var(--red-bg); color: var(--red); }
+
+/* ── Formularios ──────────────────────────────────── */
+.campo { display: grid; gap: 4px; font: 600 14px/1.3 var(--sans); margin-bottom: 12px; }
+.campo input, .campo select, .campo textarea {
+  font-weight: 400; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--beige);
+  background: var(--white); width: 100%;
+}
+.campo .ayuda { font-weight: 400; color: var(--cafe-light); font-size: 13px; }
+.campo.error input { border-color: var(--red); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.check { display: flex; gap: 8px; align-items: center; font: 15px var(--sans); margin-bottom: 12px; }
+.check input { width: 20px; height: 20px; }
+.dias { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; font-family: var(--sans); }
+.dias label { display: flex; gap: 4px; align-items: center; border: 1.5px solid var(--beige); border-radius: 10px; padding: 6px 10px; font-size: 14px; }
+@media (max-width: 600px) { .two { grid-template-columns: 1fr; } .top { position: static; } }
+
+/* ── Tarjetas de pedido ───────────────────────────── */
+.pedido { background: var(--white); border: 1px solid var(--beige); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px var(--shadow); }
+.pedido h3 { font-size: 22px; }
+.pedido ul { margin: 6px 0; padding-left: 18px; font: 15px/1.45 var(--sans); }
+.tag { display: inline-block; font: 700 13px var(--sans); padding: 2px 10px; border-radius: 99px; background: var(--ok-bg); color: var(--ok); }
+.tag.x { background: var(--red-bg); color: var(--red); }
+.alerta { font: 600 13px/1.4 var(--sans); background: var(--red-bg); color: var(--red); border-radius: 10px; padding: 6px 10px; margin: 8px 0; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.btns a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px;
+  border: 1.5px solid var(--beige); text-decoration: none; font: 600 15px var(--sans);
+}
+.btns a.wa { background: #25D366; border-color: #25D366; color: #fff; }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 14px 0; }
+.steps div { font: 13px/1.3 var(--sans); text-align: center; padding-top: 10px; border-top: 5px solid var(--beige); color: var(--cafe-soft); }
+.steps div.ok { border-color: var(--ok); color: var(--cafe-dark); font-weight: 600; }
+.li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--beige); font: 15px var(--sans); }
+.tot { display: flex; justify-content: space-between; font: 700 18px var(--sans); margin: 12px 0; }
+
+/* ── Modal y aviso flotante ───────────────────────── */
+.modal { position: fixed; inset: 0; background: rgba(30, 18, 14, .55); z-index: 50; display: grid; place-items: center; padding: 16px; }
+.modal[hidden] { display: none; }
+.sheet { background: var(--white); border-radius: 20px; padding: 22px; width: min(580px, 100%); max-height: 92vh; overflow: auto; }
+.sheet h2 { font-size: 28px; margin-bottom: 14px; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--cafe-dark); color: var(--cream);
+  padding: 12px 18px; border-radius: 12px; z-index: 60; font: 600 15px var(--sans); max-width: 90vw;
+  opacity: 0; transition: opacity .25s; pointer-events: none;
+}
+.toast.on { opacity: 1; }
+
+footer { text-align: center; padding: 28px 16px 40px; color: var(--cafe-light); font-size: 15px; }
+footer .legal { font: 12px/1.4 var(--sans); max-width: 560px; margin: 0 auto 8px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
