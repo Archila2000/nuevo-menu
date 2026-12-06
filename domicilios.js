@@ -180,9 +180,17 @@ function iniciarSinNube(modo) {
   estado.pedidosCargados = true;
   cambio();
 }
+// Borra todo lo guardado en este navegador (modo de prueba) y recarga esta pestaña y las demás.
+function borrarDatosPrueba() {
+  Object.keys(localStorage).filter(k => k.startsWith('cdc_')).forEach(k => localStorage.removeItem(k));
+  localStorage.setItem('cdc_reinicio', String(Date.now()));   // avisa a las otras pestañas
+  localStorage.removeItem('cdc_reinicio');
+  location.reload();
+}
 // Otra pestaña (por ejemplo cafe.html) cambió los datos de prueba.
 addEventListener('storage', e => {
   if (estado.modo !== 'local' || !e.key || !e.key.startsWith('cdc_')) return;
+  if (e.key === 'cdc_reinicio') { if (e.newValue) location.reload(); return; }
   estado.productos = LS.get('productos', estado.productos);
   estado.pedidos = LS.get('pedidos', estado.pedidos);
   estado.cfg = { ...DEF, ...LS.get('cfg', {}) };
@@ -318,6 +326,6 @@ function revisarPedido(o) {
 window.Cedro = {
   $, esc, cop, LS, slug, idAleatorio, hora, esHoy, toast, abrir, cerrar, celular, waLink,
   CARTA_BASE, DEF, DIAS, minutos, horaTxt, abierto, proximaApertura, horarioTxt,
-  FLUJO, NOMBRE, resumen, textoPedido, estado, ordenados, conectar, store, misPedidos, revisarPedido
+  FLUJO, NOMBRE, resumen, textoPedido, estado, ordenados, conectar, store, misPedidos, revisarPedido, borrarDatosPrueba
 };
 })();

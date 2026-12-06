@@ -139,6 +139,11 @@ tr.pausado td { opacity: .55; }
     <label class="check"><input type="checkbox" name="forzar"> Recibir pedidos fuera del horario (para hacer pruebas)</label>
     <button class="pri">Guardar ajustes</button>
   </form>
+  <div class="panel" id="prueba" hidden style="margin-top:18px">
+    <h2 style="font-size:24px;margin-bottom:6px">Datos de prueba</h2>
+    <p class="mut sans small">Borra los pedidos, los cambios a productos y los ajustes guardados en este navegador. La tienda vuelve a quedar con la carta base, como recién hecha.</p>
+    <button class="dan" id="borrarPrueba">Borrar datos de prueba</button>
+  </div>
 </section>
 </main>
 
@@ -148,7 +153,7 @@ tr.pausado td { opacity: .55; }
 <script>
 addEventListener('DOMContentLoaded', () => {
 const { $, esc, cop, LS, slug, toast, abrir, cerrar, waLink, DIAS, FLUJO, NOMBRE, resumen, esHoy, hora,
-        estado, ordenados, conectar, store, revisarPedido } = Cedro;
+        estado, ordenados, conectar, store, revisarPedido, borrarDatosPrueba } = Cedro;
 
 const SIG = { recibido: ['preparando', 'Empezar a preparar'], preparando: ['listo', 'Marcar listo'] };
 const confirmando = new Set();          // botones "¿Seguro?" pendientes; sobreviven a los redibujados
@@ -349,6 +354,7 @@ function render() {
   const a = $('#aviso');
   a.classList.toggle('mal', !!estado.error);
   a.textContent = estado.error || (estado.modo === 'local' ? 'Modo de prueba: sin contraseña y con datos solo en este navegador. Abre domicilios.html en otra pestaña para hacer pedidos.' : '');
+  $('#prueba').hidden = estado.modo !== 'local';
   ruta();
   if (!VISTAS.includes(vistaActual())) return;
   revisarNuevos(); renderPedidos(); renderReparto(); renderProductos(); renderAjustes();
@@ -373,6 +379,14 @@ document.addEventListener('click', async e => {
   const d = b.dataset;
   if (b.id === 'timbre') return activarAvisos();
   if (b.id === 'salir') { conocidos = null; return store.salir(); }
+  if (b.id === 'borrarPrueba') {
+    if (estado.modo !== 'local') return;
+    if (!confirmando.has('prueba')) {
+      confirmando.add('prueba'); b.textContent = '¿Seguro? Pulsa otra vez para borrar todo';
+      return setTimeout(() => { confirmando.delete('prueba'); b.textContent = 'Borrar datos de prueba'; }, 6000);
+    }
+    return borrarDatosPrueba();
+  }
   // Antes de subir la carta, editar un producto crearía una carta con ese único producto.
   if ((b.id === 'nuevoProd' || d.edit || d.pausa || d.del) && estado.modo === 'nube' && !estado.cartaEnNube) return toast('Primero pulsa «Subir carta».');
   if (b.id === 'nuevoProd') return editar();
