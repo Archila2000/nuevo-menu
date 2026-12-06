@@ -72,7 +72,10 @@ const CARTA_BASE = [
   P('Bebidas', 'Jugos y refrescos', 'Ginger', 5000, 'ginger-carta.jpg', 'Bebida carbonatada de jengibre, bien fría.'),
   P('Bebidas', 'Cervezas', 'Cerveza Club Colombia Dorada', 7000, 'club-dorada-carta.jpg', 'Cerveza colombiana tipo dorada. Solo para mayores de edad.'),
   P('Bebidas', 'Cervezas', 'Cerveza Club Colombia Trigo', 8000, 'club-trigo-carta.jpg', 'Cerveza colombiana de trigo. Solo para mayores de edad.'),
-  P('Cocina', 'Platos', 'Pizza Artesanal De Masa Madre', 35000, 'pizza02.jpg', 'Con masa madre. Sabores: pollo tocineta, pollo chorizo, carne chorizo, hawaiana o vegetariana; se pueden combinar (escríbelo en las notas).'),
+  // Un producto por sabor de pizza. Para mitad y mitad, el cliente lo escribe en las notas del pedido.
+  ...['Carne chorizo', 'Pollo chorizo', 'Carne tocineta', 'Pollo tocineta', 'Hawaiana', 'Vegetariana'].map(sabor =>
+    P('Cocina', 'Pizzas', 'Pizza ' + sabor, 35000, 'pizza02.jpg',
+      `Pizza artesanal de masa madre, sabor ${sabor.toLowerCase()}. ¿Quieres mitad y mitad? Escríbelo en las notas del pedido.`)),
   P('Cocina', 'Platos', 'Hamburguesa De la Casa 150g', 30000, 'hamburguesa.jpg', 'Pan de masa madre, 150 g de carne de res y cerdo, cebolla grillada, queso doble crema, tocineta y salsa de la casa. Con papas francesas.'),
   P('Cocina', 'Platos', 'Lasagna Del Cedro 460g', 35000, 'lasana2-carta.jpg', 'Nuestra lasagna de la casa en porción grande de 460 g.'),
   P('Cocina', 'Platos', 'Lasagna Del Cedro 250g', 20000, 'lasana2-carta.jpg', 'Nuestra lasagna de la casa en porción personal de 250 g.'),
