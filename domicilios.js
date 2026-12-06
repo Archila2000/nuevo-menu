@@ -93,9 +93,9 @@ const DEF = {
     { n: 'Veredas cercanas', v: 10000 }
   ],
   abre: '14:00',
-  cierra: '22:00',
+  cierra: '21:30',
   cerrado: [2],          // 0 = domingo … 6 = sábado; 2 = martes
-  forzar: true           // PRUEBAS: recibe pedidos a cualquier hora. Volver a false al poner el horario real.
+  forzar: false          // true = recibir pedidos fuera de horario (para pruebas)
 };
 
 /* ── Horario ──────────────────────────────────────── */
