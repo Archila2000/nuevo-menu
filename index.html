@@ -503,7 +503,8 @@
     html { scroll-padding-top: 4.2rem; }
     .cat-nav {
       position: sticky; top: 0; z-index: 800;
-      display: flex; justify-content: center; gap: .4rem;
+      display: flex; justify-content: safe center; gap: .4rem;
+      overflow-x: auto; scrollbar-width: none;
       padding: .6rem 1rem;
       background: rgba(255,255,255,.95);
       border-bottom: 1px solid var(--cream);
@@ -589,7 +590,7 @@
       .group-title { font-size: .92rem; margin-top: .3rem; }
       .cat-nav a { letter-spacing: .04em; font-size: .82rem; }
       .cat-nav { padding: .5rem .6rem; gap: .3rem; }
-      .cat-nav a { padding: 0 .6rem; }
+      .cat-nav a { padding: 0 .55rem; flex: none; }
       .location-label, .whatsapp-label { display: none; }
       .location-wrap { left: 1rem; bottom: 1rem; }
       .whatsapp-wrap { right: 1rem; bottom: 1rem; }

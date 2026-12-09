@@ -87,7 +87,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 }
 .campo .ayuda { font-weight: 400; color: var(--cafe-light); font-size: 13px; }
 .campo.error input { border-color: var(--red); }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.campo.error .ayuda { color: var(--red); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .check { display: flex; gap: 8px; align-items: center; font: 15px var(--sans); margin-bottom: 12px; }
 .check input { width: 20px; height: 20px; }
 .dias { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; font-family: var(--sans); }

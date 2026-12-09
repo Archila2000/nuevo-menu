@@ -22,7 +22,7 @@
 .tienda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; margin-bottom: 8px; position: sticky; top: 62px; z-index: 5; background: var(--cream-light); }
 .chips button { background: var(--white); border: 1.5px solid var(--beige); white-space: nowrap; font-weight: 500; }
-.chips button { display: inline-flex; align-items: center; gap: 8px; }
+.chips button { display: inline-flex; align-items: center; gap: 8px; flex: none; }
 .chips button[class*="t-"]::before { content: ''; flex: none; width: 10px; height: 10px; background: var(--c); clip-path: var(--forma); }
 .chips button.on { background: var(--cafe-dark); color: var(--white); border-color: var(--cafe-dark); box-shadow: inset 0 -3px 0 var(--c, var(--amarillo)); }
 
@@ -68,6 +68,8 @@
   .cuerpo h3 { font-size: 16px; }
   .add { padding: 0 12px; }
   .chips { top: 0; }
+  .chips button { padding: 0 12px; }
+  .hero .composicion { width: 96px; }
 }
 </style>
 <script src="firebase-config.js"></script>
@@ -218,6 +220,7 @@ function renderCarrito() {
 }
 
 /* ── Datos de entrega ─────────────────────────────── */
+const AYUDA_TEL = 'Debe tener WhatsApp: por ahí te confirmamos el pedido.';
 function checkout() {
   const cfg = estado.cfg, ls = lineas(), st = subtotal(ls), yo = LS.get('cliente', {});
   const alcohol = ls.some(l => l.alcohol);
@@ -225,7 +228,7 @@ function checkout() {
   abrir(`<h2>Datos de entrega</h2><form id="fped" novalidate>
     <div class="two">
       <label class="campo">Nombre<input name="nombre" required value="${esc(yo.nombre)}" autocomplete="name"></label>
-      <label class="campo" id="cTel">Celular<input name="tel" required inputmode="tel" value="${esc(yo.tel)}" autocomplete="tel" placeholder="300 123 4567"><span class="ayuda" id="eTel"></span></label>
+      <label class="campo" id="cTel">Celular con WhatsApp<input name="tel" required inputmode="tel" value="${esc(yo.tel)}" autocomplete="tel" placeholder="300 123 4567" aria-describedby="eTel"><span class="ayuda" id="eTel">${AYUDA_TEL}</span></label>
     </div>
     <label class="campo">Dirección<input name="dir" required value="${esc(yo.dir)}" placeholder="Calle 24 # 10-15" autocomplete="street-address"></label>
     <label class="campo">Barrio y punto de referencia<input name="ref" value="${esc(yo.ref)}" placeholder="Frente al parque, casa de portón verde"></label>
@@ -255,7 +258,7 @@ function checkout() {
     const d = Object.fromEntries(new FormData(f));
     const tel = celular(d.tel);
     $('#cTel').classList.toggle('error', !tel);
-    $('#eTel').textContent = tel ? '' : 'Escribe un celular de 10 dígitos, por ejemplo 300 123 4567.';
+    $('#eTel').textContent = tel ? AYUDA_TEL : 'Escribe un celular de 10 dígitos con WhatsApp, por ejemplo 300 123 4567.';
     for (const k of ['nombre', 'dir']) if (!String(d[k] || '').trim()) { f[k].focus(); return toast('Falta llenar: ' + (k === 'dir' ? 'dirección' : 'nombre')); }
     if (!tel) return f.tel.focus();
     if (alcohol && !f.mayor.checked) return toast('Debes confirmar que eres mayor de edad.');
