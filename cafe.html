@@ -8,24 +8,24 @@
 <link rel="icon" href="logo-arbol.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="domicilios.css">
 <style>
-.login { max-width: 400px; margin: 40px auto; background: var(--white); border-radius: 18px; padding: 24px; box-shadow: 0 2px 14px var(--shadow); }
+.login { max-width: 400px; margin: 40px auto; background: var(--white); border-radius: var(--r); padding: 24px; border: 1px solid var(--beige); border-top: 5px solid var(--cafe-dark); }
 .login h1 { font-size: 30px; margin-bottom: 14px; }
 .login .pri { width: 100%; }
 
 .barra { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
-.barra h1 { font-size: 36px; margin-right: auto; }
+.barra h1 { font-size: 30px; margin-right: auto; text-transform: uppercase; letter-spacing: .08em; }
 .timbre { background: var(--acc); color: var(--cafe-dark); }
 .timbre.on { background: var(--ok-bg); color: var(--ok); }
 
 .stats { display: flex; gap: 28px; flex-wrap: wrap; margin: 10px 0 20px; font-family: var(--sans); }
-.stats b { display: block; font: 700 italic 30px 'Ibarra Real Nova', serif; }
+.stats b { display: block; font: 600 30px var(--sans); }
 .stats span { font-size: 13px; color: var(--cafe-light); }
 .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
-.col { background: var(--cream); border-radius: 16px; padding: 10px; }
-.col > h2 { font-size: 19px; padding: 6px 6px 10px; display: flex; justify-content: space-between; }
+.col { background: var(--cream); border-radius: var(--r); padding: 10px; }
+.col > h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; padding: 6px 6px 10px; display: flex; justify-content: space-between; }
 .col .pedido { padding: 12px; margin-bottom: 10px; }
 .col .pedido h3 { font-size: 18px; }
 .col .btns button, .col .btns a { min-height: 40px; padding: 0 12px; font-size: 14px; }
@@ -34,11 +34,11 @@
 @media (max-width: 1000px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .board { grid-template-columns: 1fr; } }
 
-table { width: 100%; border-collapse: collapse; font: 15px var(--sans); background: var(--white); border-radius: 14px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font: 15px var(--sans); background: var(--white); border-radius: var(--r); overflow: hidden; }
 th { text-align: left; font-size: 13px; color: var(--cafe-light); font-weight: 600; }
 th, td { padding: 10px; border-bottom: 1px solid var(--cream); vertical-align: middle; }
 td.n { text-align: right; white-space: nowrap; }
-td img { width: 52px; height: 40px; object-fit: cover; border-radius: 8px; display: block; background: var(--cream); }
+td img { width: 52px; height: 40px; object-fit: cover; border-radius: 2px; display: block; background: var(--cream); }
 .acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 .acts button { min-height: 40px; padding: 0 12px; font-size: 14px; }
 tr.pausado td { opacity: .55; }
@@ -51,10 +51,10 @@ tr.pausado td { opacity: .55; }
   td.n { text-align: left; }
   .acts { justify-content: flex-start; }
 }
-.panel { background: var(--white); border-radius: 18px; padding: 20px; box-shadow: 0 2px 12px var(--shadow); max-width: 760px; }
-.prev { width: 100%; max-width: 220px; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; background: var(--cream); display: block; margin-bottom: 12px; }
-.config { background: var(--cream); border-radius: 14px; padding: 16px; font: 15px/1.5 var(--sans); }
-.config code { background: var(--white); padding: 1px 6px; border-radius: 6px; }
+.panel { background: var(--white); border-radius: var(--r); padding: 20px; border: 1px solid var(--beige); max-width: 760px; }
+.prev { width: 100%; max-width: 220px; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--r); background: var(--cream); display: block; margin-bottom: 12px; }
+.config { background: var(--cream); border-radius: var(--r); padding: 16px; font: 15px/1.5 var(--sans); }
+.config code { background: var(--white); padding: 1px 6px; border-radius: 2px; }
 </style>
 <script src="firebase-config.js"></script>
 <script src="domicilios.js" defer></script>

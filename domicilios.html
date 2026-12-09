@@ -8,11 +8,12 @@
 <link rel="icon" href="logo-arbol.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="domicilios.css">
 <style>
-.hero { text-align: center; background: linear-gradient(180deg, var(--cream-light) 0%, var(--white) 100%); padding: 32px 16px 22px; }
-.hero h1 { font-size: clamp(30px, 5vw, 46px); }
+.hero { text-align: center; background: var(--cream-light); padding: 32px 16px 24px; position: relative; overflow: hidden; isolation: isolate; }
+.hero .composicion { width: clamp(110px, 15vw, 190px); }
+.hero h1 { font-size: clamp(26px, 4.5vw, 40px); letter-spacing: .02em; }
 .hero p { margin: 8px 0 0; }
 .estado { display: inline-flex; gap: 8px; align-items: center; font: 600 15px var(--sans); }
 .estado i { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
@@ -21,20 +22,26 @@
 .tienda { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; margin-bottom: 8px; position: sticky; top: 62px; z-index: 5; background: var(--cream-light); }
 .chips button { background: var(--white); border: 1.5px solid var(--beige); white-space: nowrap; font-weight: 500; }
-.chips button.on { background: var(--cafe-dark); color: var(--white); border-color: var(--cafe-dark); }
+.chips button { display: inline-flex; align-items: center; gap: 8px; }
+.chips button[class*="t-"]::before { content: ''; flex: none; width: 10px; height: 10px; background: var(--c); clip-path: var(--forma); }
+.chips button.on { background: var(--cafe-dark); color: var(--white); border-color: var(--cafe-dark); box-shadow: inset 0 -3px 0 var(--c, var(--amarillo)); }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
-.grid h2 { grid-column: 1 / -1; font-size: 28px; text-align: center; margin: 18px 0 2px; }
-.grid h3.grupo { grid-column: 1 / -1; font-size: 19px; color: var(--cafe-medium); margin: 8px 0 -4px; }
-.card { background: var(--white); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px var(--shadow); display: flex; flex-direction: column; }
+.grid h2 { grid-column: 1 / -1; font-size: 22px; text-align: center; margin: 26px 0 2px; text-transform: uppercase; letter-spacing: .12em; }
+.grid h2::before { content: ''; display: block; width: 24px; height: 24px; margin: 0 auto 10px; background: var(--c, var(--cafe-dark)); clip-path: var(--forma, circle(50%)); }
+.grid h2::after { content: ''; display: block; width: 48px; height: 4px; margin: 8px auto 0; background: var(--tricolor); }
+.grid h3.grupo { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--cafe-medium); text-transform: uppercase; letter-spacing: .08em; margin: 8px 0 -4px; }
+.grid h3.grupo::before { content: ''; flex: none; width: 10px; height: 10px; background: var(--c, var(--rojo)); clip-path: var(--forma, inset(0)); }
+.card { background: var(--white); border-radius: var(--r); overflow: hidden; border: 1px solid var(--beige); display: flex; flex-direction: column; transition: border-color .25s, box-shadow .25s, transform .25s; }
+.card:hover { border-color: var(--cafe-medium); box-shadow: 5px 5px 0 var(--c, var(--beige)); transform: translateY(-2px); }
 .foto { aspect-ratio: 4 / 3; background: var(--cream); overflow: hidden; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .foto img.vacia { object-fit: contain; padding: 22%; opacity: .45; }
 .cuerpo { padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.cuerpo h3 { font-size: 18px; }
+.cuerpo h3 { font-size: 17px; font-weight: 500; }
 .desc { margin: 0; font: 13px/1.4 var(--sans); color: var(--cafe-light); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .cuerpo .row { margin-top: auto; padding-top: 4px; }
-.precio { font: 700 16px var(--sans); }
+.precio { font: 600 16px var(--sans); }
 .add { background: var(--cafe-dark); color: var(--white); min-height: 40px; }
 .qty { display: flex; align-items: center; gap: 4px; }
 .qty button { width: 40px; min-height: 40px; padding: 0; background: var(--cream); color: var(--cafe-dark); font-size: 20px; }
@@ -43,14 +50,15 @@
 .li .mini { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
 .li .mini button { width: 28px; min-height: 28px; padding: 0; background: var(--cream); color: var(--cafe-dark); font-size: 16px; }
 
-.carrito { position: sticky; top: 76px; background: var(--white); border-radius: 18px; padding: 18px; box-shadow: 0 2px 14px var(--shadow); }
-.carrito h2 { font-size: 24px; }
+.carrito { position: sticky; top: 76px; background: var(--white); border-radius: var(--r); padding: 18px; border: 1px solid var(--beige); border-top: 5px solid var(--cafe-dark); }
+.carrito h2 { font-size: 20px; text-transform: uppercase; letter-spacing: .08em; }
+.carrito h2::before { content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .5em; border-radius: 50%; background: var(--amarillo); vertical-align: .08em; }
 .carrito .pri { width: 100%; }
 .carrito .tgl { display: none; }
 
 @media (max-width: 860px) {
   .tienda { grid-template-columns: 1fr; padding-bottom: 170px; }
-  .carrito { position: fixed; left: 0; right: 0; bottom: 0; top: auto; border-radius: 18px 18px 0 0; z-index: 15; max-height: 72vh; overflow: auto; box-shadow: 0 -8px 30px rgba(0,0,0,.2); }
+  .carrito { position: fixed; left: 0; right: 0; bottom: 0; top: auto; border-radius: 0; border-width: 5px 0 0; z-index: 15; max-height: 72vh; overflow: auto; box-shadow: 0 -8px 30px rgba(0,0,0,.2); }
   .carrito.min .det { display: none; }
   .carrito .tgl { display: inline-flex; min-height: 36px; }
 }
@@ -80,6 +88,19 @@
 <main>
 <section id="v-tienda" class="view">
   <div class="hero">
+  <svg class="composicion izq" viewBox="0 0 240 240" aria-hidden="true">
+    <circle class="a" cx="50" cy="50" r="120" opacity=".22"/>
+    <path class="r" d="M120 178a42 42 0 0 1 84 0z"/>
+    <rect class="k" x="20" y="200" width="200" height="3" opacity=".5"/>
+    <circle class="z" cx="196" cy="56" r="9"/>
+  </svg>
+  <svg class="composicion der" viewBox="0 0 240 240" aria-hidden="true">
+    <rect class="z" x="100" y="40" width="140" height="140" opacity=".16"/>
+    <polygon class="a" points="56,210 118,102 180,210" opacity=".9"/>
+    <circle class="r" cx="196" cy="74" r="24" opacity=".9"/>
+    <rect class="k" x="36" y="120" width="14" height="14"/>
+    <rect class="k" x="0" y="222" width="240" height="3" opacity=".5"/>
+  </svg>
     <h1>Del Café del Cedro a la puerta de tu casa</h1>
     <p><span id="estado" class="estado"><i></i><span></span></span></p>
     <p class="mut small sans" id="horario"></p>
@@ -102,6 +123,7 @@
 </main>
 
 <footer>
+  <div class="footer-formas" aria-hidden="true"><span class="t-bebidas"></span><span class="t-cocina"></span><span class="t-cafe"></span><span class="t-vinos"></span></div>
   <p class="legal">El exceso de alcohol es perjudicial para la salud. Prohíbase el expendio de bebidas embriagantes a menores de edad. En pedidos con cerveza o vino se pedirá documento al entregar.</p>
   Café del Cedro &middot; Hecho con amor y buen café
 </footer>
@@ -123,6 +145,8 @@ const conAlcohol = p => p.cat === 'Vinos' || p.grupo === 'Cervezas';
 // para que "carne + pollo" y "pollo + carne" sean la misma línea). Se cobra la mitad más costosa.
 const activo = id => estado.productos.find(x => x.id === id && x.activo !== false);
 const esPizza = p => p.grupo === 'Pizzas';
+// Tono y forma Bauhaus de cada categoría (ver .t-* en domicilios.css)
+const tono = c => ({ 'Bebidas': 't-bebidas', 'Cocina': 't-cocina', 'Café tostado': 't-cafe', 'Vinos': 't-vinos' })[c] || '';
 const sabor = p => p.nombre.replace(/^pizza\s+/i, '').toLowerCase();
 const claveMitad = (a, b) => [a, b].sort().join('~');
 
@@ -157,16 +181,16 @@ function renderTienda() {
   const hayMitades = activos.filter(esPizza).length > 1;
   const cats = [...new Set(activos.map(p => p.cat))];
   if (cat !== 'Todo' && !cats.includes(cat)) cat = 'Todo';
-  $('#cats').innerHTML = ['Todo', ...cats].map(c => `<button class="${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  $('#cats').innerHTML = ['Todo', ...cats].map(c => `<button class="${c === cat ? 'on ' : ''}${tono(c)}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
 
   if (estado.modo === 'cargando') $('#grid').innerHTML = '<div class="empty">Cargando la carta…</div>';
   else {
     let html = '', ultCat = null, ultGrupo = null;
     for (const p of activos.filter(p => cat === 'Todo' || p.cat === cat)) {
-      if (p.cat !== ultCat) { if (cat === 'Todo') html += `<h2>${esc(p.cat)}</h2>`; ultCat = p.cat; ultGrupo = null; }
-      if (p.grupo && p.grupo !== ultGrupo) { html += `<h3 class="grupo">${esc(p.grupo)}</h3>`; ultGrupo = p.grupo; }
+      if (p.cat !== ultCat) { if (cat === 'Todo') html += `<h2 class="${tono(p.cat)}">${esc(p.cat)}</h2>`; ultCat = p.cat; ultGrupo = null; }
+      if (p.grupo && p.grupo !== ultGrupo) { html += `<h3 class="grupo ${tono(p.cat)}">${esc(p.grupo)}</h3>`; ultGrupo = p.grupo; }
       const q = carrito[p.id] || 0;
-      html += `<article class="card"><div class="foto">${foto(p)}</div><div class="cuerpo">
+      html += `<article class="card ${tono(p.cat)}"><div class="foto">${foto(p)}</div><div class="cuerpo">
         <h3>${esc(p.nombre)}</h3><p class="desc">${esc(p.desc)}</p>
         <div class="row"><span class="precio">${cop(p.precio)}</span>${q
           ? `<div class="qty"><button data-menos="${esc(p.id)}" aria-label="Quitar un ${esc(p.nombre)}">−</button><span>${q}</span><button data-mas="${esc(p.id)}" aria-label="Agregar otro ${esc(p.nombre)}">+</button></div>`

@@ -18,7 +18,7 @@ python -m http.server 8080
 
 ## Carta (`index.html`)
 
-Single file with inline CSS/HTML/JS. Palette via CSS custom properties (`--cafe-dark`, `--cream`, …), font Ibarra Real Nova. Four `<section class="menu-section">` blocks with grids `#grid-bebidas`, `#grid-cocina`, `#grid-cafe`, `#grid-vinos`. The `products[]` array is the source of truth; `renderCards()` appends each item to `#grid-<section>` and inserts a group heading when `group` changes. Cards are built with `textContent` (no HTML injection). Each item:
+Single file with inline CSS/HTML/JS. Soft Bauhaus style: palette via CSS custom properties (`--cafe-dark`, `--cream`, …) plus muted accents `--rojo`, `--amarillo`, `--azul` (`--tricolor` bar) used only for small details; font Jost (geometric sans), square-ish corners, borders instead of shadows. Each category has a tone+shape class (`.t-bebidas` blue circle, `.t-cocina` red square, `.t-cafe` mustard triangle, `.t-vinos` brown semicircle → `--c`, `--forma` clip-path), also used by `domicilios.css`/`tono()` in `domicilios.html`; header has a decorative `.composicion` SVG and a faint background video (`.banner-fondo`: `banner.mp4`, square `banner-movil.mp4` for ≤700px, poster `banner.jpg`; originals in `MainBanner/`). Four `<section class="menu-section">` blocks with grids `#grid-bebidas`, `#grid-cocina`, `#grid-cafe`, `#grid-vinos`. The `products[]` array is the source of truth; `renderCards()` appends each item to `#grid-<section>` and inserts a group heading when `group` changes. Cards are built with `textContent` (no HTML injection). Each item:
 
 ```js
 { section: 'bebidas' | 'cocina' | 'cafe' | 'vinos', group: 'Cafés', name: '…',
