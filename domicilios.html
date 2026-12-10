@@ -10,6 +10,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="domicilios.css">
+<!-- Firebase: descargar las dos librerías en paralelo desde el inicio (misma versión que SDK en domicilios.js) -->
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
+<link rel="preconnect" href="https://firestore.googleapis.com">
 <style>
 .hero { text-align: center; background: var(--cream-light); padding: 32px 16px 24px; position: relative; overflow: hidden; isolation: isolate; }
 .hero .composicion { width: clamp(110px, 15vw, 190px); }
@@ -187,7 +191,7 @@ function renderTienda() {
   if (cat !== 'Todo' && !cats.includes(cat)) cat = 'Todo';
   $('#cats').innerHTML = ['Todo', ...cats].map(c => `<button class="${c === cat ? 'on ' : ''}${tono(c)}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
 
-  if (estado.modo === 'cargando') $('#grid').innerHTML = '<div class="empty">Cargando la carta…</div>';
+  if (estado.modo === 'cargando' && !activos.length) $('#grid').innerHTML = '<div class="empty">Cargando la carta…</div>';
   else {
     let html = '', ultCat = null, ultGrupo = null;
     for (const p of activos.filter(p => cat === 'Todo' || p.cat === cat)) {
@@ -264,6 +268,7 @@ function checkout() {
     for (const k of ['nombre', 'dir']) if (!String(d[k] || '').trim()) { f[k].focus(); return toast('Falta llenar: ' + (k === 'dir' ? 'dirección' : 'nombre')); }
     if (!tel) return f.tel.focus();
     if (alcohol && !f.mayor.checked) return toast('Debes confirmar que eres mayor de edad.');
+    if (estado.modo === 'cargando') return toast('Conectando con el café… intenta de nuevo en unos segundos.');
     if (!abierto(estado.cfg)) { cerrar(); renderTienda(); return toast('El café acaba de cerrar. ' + proximaApertura(estado.cfg) + '.'); }
     const ls2 = lineas(), st2 = subtotal(ls2);
     if (st2 < estado.cfg.minimo) { cerrar(); renderTienda(); return toast('Tu pedido no alcanza el mínimo.'); }

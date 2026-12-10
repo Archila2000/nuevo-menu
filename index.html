@@ -155,6 +155,7 @@
       pointer-events: none;
     }
     .menu-section.banda::after { right: auto; left: -190px; }
+    .secciones { display: block; overflow: hidden; }
 
     .section-title {
       font-weight: 600;
@@ -648,6 +649,8 @@
 </nav>
 
 <!-- ═══════════════ BEBIDAS ═══════════════ -->
+<!-- Contenedor que recorta las formas decorativas de las secciones para que no ensanchen la página -->
+<main class="secciones">
 <section class="menu-section t-bebidas" id="bebidas">
   <h2 class="section-title">Bebidas Del Cedro</h2>
   <div class="section-line"></div>
@@ -675,6 +678,7 @@
   <div class="section-line"></div>
   <div class="grid" id="grid-vinos"></div>
 </section>
+</main>
 
 <!-- ═══════════════ UBICACION FLOTANTE ═══════════════ -->
 <div class="location-wrap">

@@ -197,9 +197,12 @@ addEventListener('storage', e => {
   cambio();
 });
 
+// Si cambias la versión, cámbiala también en los <link rel="preload"> de domicilios.html.
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+// Si una librería no llega en 15 s se da por fallida (y la tienda pasa a pedidos por WhatsApp).
 const cargarScript = src => new Promise((ok, mal) => {
   const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.appendChild(s);
+  setTimeout(() => mal(new Error('Tiempo agotado cargando ' + src)), 15000);
 });
 function errorNube(e) {
   console.error(e);
@@ -215,6 +218,13 @@ async function conectar(r, fn) {
   const h = location.hostname;
   const enComputador = location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '';
   if (!conf || !conf.apiKey) return iniciarSinNube(enComputador ? 'local' : 'whatsapp');
+  // Cliente: mostrar enseguida la carta de la última visita (o la carta base) mientras carga Firebase.
+  // Los pedidos siguen bloqueados hasta que la base de datos esté conectada (modo 'cargando').
+  if (rol === 'cliente') {
+    estado.productos = LS.get('cache_productos', null) || CARTA_BASE.map(p => ({ ...p }));
+    estado.cfg = { ...DEF, ...LS.get('cache_cfg', {}) };
+    cambio();
+  }
   try {
     await cargarScript(SDK + 'firebase-app-compat.js');
     await Promise.all([
@@ -232,9 +242,14 @@ async function conectar(r, fn) {
   db.collection('productos').onSnapshot(s => {
     estado.cartaEnNube = !s.empty;
     estado.productos = s.empty ? CARTA_BASE.map(p => ({ ...p })) : s.docs.map(d => ({ ...d.data(), id: d.id }));
+    if (rol === 'cliente') LS.set('cache_productos', estado.productos);
     cambio();
   }, errorNube);
-  db.doc('config/tienda').onSnapshot(s => { estado.cfg = { ...DEF, ...(s.exists ? s.data() : {}) }; cambio(); }, errorNube);
+  db.doc('config/tienda').onSnapshot(s => {
+    estado.cfg = { ...DEF, ...(s.exists ? s.data() : {}) };
+    if (rol === 'cliente') LS.set('cache_cfg', s.exists ? s.data() : {});
+    cambio();
+  }, errorNube);
   if (rol === 'cliente') {
     misPedidos().forEach(seguir);
     estado.pedidosCargados = true;
