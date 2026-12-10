@@ -57,7 +57,9 @@
 .carrito .tgl { display: none; }
 
 @media (max-width: 860px) {
-  .tienda { grid-template-columns: 1fr; padding-bottom: 170px; }
+  .tienda { grid-template-columns: 1fr; }
+  /* el carrito queda fijo abajo: se deja su alto libre al final para que no tape el pie de página */
+  body { padding-bottom: var(--carrito-h, 0px); }
   .carrito { position: fixed; left: 0; right: 0; bottom: 0; top: auto; border-radius: 0; border-width: 5px 0 0; z-index: 15; max-height: 72vh; overflow: auto; box-shadow: 0 -8px 30px rgba(0,0,0,.2); }
   .carrito.min .det { display: none; }
   .carrito .tgl { display: inline-flex; min-height: 36px; }
@@ -375,6 +377,13 @@ document.addEventListener('click', e => {
 });
 // El carrito también se sincroniza entre pestañas del mismo navegador.
 addEventListener('storage', e => { if (e.key === 'cdc_carrito') { carrito = LS.get('carrito', {}); renderTienda(); } });
+
+// En celular el carrito es fijo: su alto se guarda en --carrito-h para reservar ese espacio al final.
+const carritoEl = $('#carrito');
+new ResizeObserver(() => {
+  const fijo = getComputedStyle(carritoEl).position === 'fixed';
+  document.body.style.setProperty('--carrito-h', fijo ? carritoEl.offsetHeight + 'px' : '0px');
+}).observe(carritoEl);
 
 addEventListener('hashchange', ruta);
 ruta();
