@@ -24,7 +24,12 @@
 6. **Authentication → Configuración → Dominios autorizados**: agrega el dominio donde publicas la carta (el de Vercel, por ejemplo `nuevo-menu.vercel.app`, y tu dominio propio si tienes uno).
 7. Abre `cafe.html`, entra con la cuenta del café y:
    - en **Productos**, pulsa **Subir carta** (copia la carta base a la base de datos);
-   - en **Ajustes**, revisa zonas y costos de domicilio, pedido mínimo y horario, y pulsa **Guardar**.
+   - en **Ajustes**, revisa zonas y costos de domicilio, pedido mínimo, horario y la **calle y carrera más alta del pueblo**, y pulsa **Guardar**.
+
+### Verificación de direcciones
+
+- **Casco urbano**: la dirección debe escribirse con nomenclatura (`Calle 24 # 10-15`, `Cra 9 #23-40`…). Se rechaza si no tiene ese formato o si la calle/carrera pasa de los límites de Ajustes (es decir, no existe en Charalá). La tienda la guarda ya ordenada.
+- **Alrededores y veredas** (zonas cuyo nombre dice «alrededores», «vereda» o «rural»): la dirección es opcional y basta un punto de referencia.
 
 ## Uso diario
 

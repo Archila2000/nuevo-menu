@@ -129,7 +129,11 @@ tr.pausado td { opacity: .55; }
       <label class="campo">WhatsApp del café<input name="whatsapp" inputmode="tel" placeholder="316 648 2127"><span class="ayuda">Recibe los pedidos cuando no hay base de datos y los mensajes de los clientes.</span></label>
       <label class="campo">Pedido mínimo (COP)<input name="minimo" type="number" min="0" step="500"></label>
     </div>
-    <label class="campo">Zonas y costo del domicilio<textarea name="zonas" rows="4"></textarea><span class="ayuda">Una por línea: nombre = precio. Ejemplo: Centro = 3000</span></label>
+    <label class="campo">Zonas y costo del domicilio<textarea name="zonas" rows="4"></textarea><span class="ayuda">Una por línea: nombre = precio. Ejemplo: Centro = 3000. Las zonas cuyo nombre diga «alrededores», «vereda» o «rural» solo piden punto de referencia.</span></label>
+    <div class="two">
+      <label class="campo">Calle más alta del pueblo<input name="calleMax" type="number" min="1" max="200" required><span class="ayuda">En el casco urbano no se acepta una calle (o diagonal) mayor.</span></label>
+      <label class="campo">Carrera más alta del pueblo<input name="carreraMax" type="number" min="1" max="200" required><span class="ayuda">Igual para carreras y transversales.</span></label>
+    </div>
     <div class="two">
       <label class="campo">Abre a las<input name="abre" type="time" required></label>
       <label class="campo">Cierra a las<input name="cierra" type="time" required></label>
@@ -312,6 +316,7 @@ function renderAjustes() {
   f.whatsapp.value = c.whatsapp || '';
   f.minimo.value = c.minimo;
   f.zonas.value = c.zonas.map(z => z.n + ' = ' + z.v).join('\n');
+  f.calleMax.value = c.calleMax; f.carreraMax.value = c.carreraMax;
   f.abre.value = c.abre; f.cierra.value = c.cierra;
   f.querySelectorAll('[name=cerrado]').forEach(x => { x.checked = (c.cerrado || []).includes(+x.value); });
   f.forzar.checked = !!c.forzar;
@@ -325,6 +330,7 @@ $('#fcfg').onsubmit = async e => {
   if (f.abre.value >= f.cierra.value) return toast('La hora de cierre debe ser después de la de apertura.');
   const cfg = {
     whatsapp: f.whatsapp.value.replace(/\D/g, ''), minimo: +f.minimo.value || 0, zonas,
+    calleMax: +f.calleMax.value || 0, carreraMax: +f.carreraMax.value || 0,
     abre: f.abre.value, cierra: f.cierra.value,
     cerrado: [...f.querySelectorAll('[name=cerrado]:checked')].map(x => +x.value),
     forzar: f.forzar.checked

@@ -49,6 +49,34 @@ const waLink = (tel, texto) => {
   return 'https://wa.me/' + d + (texto ? '?text=' + encodeURIComponent(texto) : '');
 };
 
+/* ── Direcciones de Charalá ───────────────────────── */
+// Zonas fuera del casco urbano: ahí no hay nomenclatura y basta el punto de referencia.
+const zonaRural = nombre => /alrededor|vereda|rural|finca|km|afuera/i.test(String(nombre || ''));
+const VIAS = [
+  [/^(calle|cll?|clle)$/, 'Calle', 'calle'], [/^(carrera|cra|kra|kr|cr|carr)$/, 'Carrera', 'carrera'],
+  [/^(diagonal|dg|diag)$/, 'Diagonal', 'calle'], [/^(transversal|tv|tr|trans|transv)$/, 'Transversal', 'carrera'],
+  [/^(avenida|av|avda)$/, 'Avenida', '']
+];
+// Revisa que la dirección siga la nomenclatura (Calle 24 # 10-15) y que las calles y carreras
+// existan en Charalá (números dentro de cfg.calleMax / cfg.carreraMax).
+// Devuelve { dir: 'Calle 24 # 10-15 …' } si sirve, o { error: 'mensaje' }.
+function direccion(t, cfg = DEF) {
+  const s = String(t || '').trim().replace(/\s+/g, ' ');
+  const m = s.match(/^([a-záéíóú]+)\.?\s*(\d{1,3})\s*([a-z])?\s*(bis)?\s*(?:#|no\.?|n[°º]|n[uú]mero)?\s*(\d{1,3})\s*([a-z])?\s*(bis)?\s*(?:-|–|\s)\s*(\d{1,3})\b\s*(.*)$/i);
+  const ejemplo = 'Escríbela así: Calle 24 # 10-15 (o Carrera 9 # 23-40).';
+  if (!m) return { error: 'No reconocemos esa dirección. ' + ejemplo };
+  const via = VIAS.find(([re]) => re.test(m[1].toLowerCase()));
+  if (!via) return { error: `«${m[1]}» no es un tipo de vía. ` + ejemplo };
+  const [, nombre, eje] = via, n1 = +m[2], n2 = +m[5], n3 = +m[8];
+  const max = { calle: +cfg.calleMax || DEF.calleMax, carrera: +cfg.carreraMax || DEF.carreraMax };
+  const otro = eje === 'calle' ? 'carrera' : 'calle';
+  if (!n1 || !n2) return { error: 'Revisa los números de la dirección. ' + ejemplo };
+  if (eje && n1 > max[eje]) return { error: `En Charalá no hay ${nombre.toLowerCase()} ${n1}. Revisa la dirección.` };
+  if (eje && n2 > max[otro]) return { error: `En Charalá no hay ${otro} ${n2}. Revisa el número después del #.` };
+  const L = (x, b) => (x ? x.toUpperCase() : '') + (b ? ' Bis' : '');
+  return { dir: `${nombre} ${n1}${L(m[3], m[4])} # ${n2}${L(m[6], m[7])}-${n3}${m[9] ? ' ' + m[9] : ''}` };
+}
+
 /* ── Carta base (la misma de index.html) ──────────── */
 // Se usa mientras la base de datos no tenga productos. Desde el panel del café se puede subir y luego editar.
 const P = (cat, grupo, nombre, precio, img, desc, imgPos) =>
@@ -92,6 +120,8 @@ const DEF = {
     { n: 'Alrededores (hasta 3 km)', v: 6000 },
     { n: 'Veredas cercanas', v: 10000 }
   ],
+  calleMax: 40,          // calle (y diagonal) más alta que existe en Charalá
+  carreraMax: 20,        // carrera (y transversal) más alta que existe en Charalá
   abre: '14:00',
   cierra: '21:30',
   cerrado: [2],          // 0 = domingo … 6 = sábado; 2 = martes
@@ -339,7 +369,7 @@ function revisarPedido(o) {
 }
 
 window.Cedro = {
-  $, esc, cop, LS, slug, idAleatorio, hora, esHoy, toast, abrir, cerrar, celular, waLink,
+  $, esc, cop, LS, slug, idAleatorio, hora, esHoy, toast, abrir, cerrar, celular, waLink, direccion, zonaRural,
   CARTA_BASE, DEF, DIAS, minutos, horaTxt, abierto, proximaApertura, horarioTxt,
   FLUJO, NOMBRE, resumen, textoPedido, estado, ordenados, conectar, store, misPedidos, revisarPedido, borrarDatosPrueba
 };

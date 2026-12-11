@@ -141,7 +141,7 @@
 
 <script>
 addEventListener('DOMContentLoaded', () => {
-const { $, esc, cop, LS, toast, abrir, cerrar, celular, waLink, abierto, proximaApertura, horarioTxt,
+const { $, esc, cop, LS, toast, abrir, cerrar, celular, waLink, direccion, zonaRural, abierto, proximaApertura, horarioTxt,
         FLUJO, NOMBRE, resumen, textoPedido, estado, ordenados, conectar, store, idAleatorio, hora } = Cedro;
 
 let carrito = LS.get('carrito', {});
@@ -236,9 +236,9 @@ function checkout() {
       <label class="campo">Nombre<input name="nombre" required value="${esc(yo.nombre)}" autocomplete="name"></label>
       <label class="campo" id="cTel">Celular con WhatsApp<input name="tel" required inputmode="tel" value="${esc(yo.tel)}" autocomplete="tel" placeholder="300 123 4567" aria-describedby="eTel"><span class="ayuda" id="eTel">${AYUDA_TEL}</span></label>
     </div>
-    <label class="campo">Dirección<input name="dir" required value="${esc(yo.dir)}" placeholder="Calle 24 # 10-15" autocomplete="street-address"></label>
-    <label class="campo">Barrio y punto de referencia<input name="ref" value="${esc(yo.ref)}" placeholder="Frente al parque, casa de portón verde"></label>
     <label class="campo">Zona<select name="zona">${cfg.zonas.map((z, i) => `<option value="${i}" ${yo.zona == i ? 'selected' : ''}>${esc(z.n)} · ${cop(z.v)}</option>`).join('')}</select></label>
+    <label class="campo" id="cDir"><span id="lDir">Dirección en Charalá</span><input name="dir" value="${esc(yo.dir)}" placeholder="Calle 24 # 10-15" autocomplete="street-address" aria-describedby="eDir"><span class="ayuda" id="eDir"></span></label>
+    <label class="campo" id="cRef"><span id="lRef">Barrio y punto de referencia</span><input name="ref" value="${esc(yo.ref)}" placeholder="Frente al parque, casa de portón verde" aria-describedby="eRef"><span class="ayuda" id="eRef"></span></label>
     <div class="two">
       <label class="campo">Forma de pago<select name="pago"><option>Efectivo</option><option>Nequi</option><option>Transferencia</option></select></label>
       <label class="campo" id="cPaga">¿Con cuánto pagas?<input name="paga" type="number" min="0" step="1000" inputmode="numeric" placeholder="Para llevarte el cambio"></label>
@@ -252,10 +252,18 @@ function checkout() {
     <div class="btns"><button class="pri" style="flex:1">${porWa ? 'Enviar por WhatsApp' : 'Confirmar pedido'}</button><button type="button" class="sec" data-cerrar>Seguir comprando</button></div>
   </form>`);
   const f = $('#fped');
+  const rural = () => zonaRural((cfg.zonas[+f.zona.value] || {}).n);
+  const AYUDA_DIR = 'Calle o carrera con su número, como en la fachada de la casa.';
+  const AYUDA_REF = () => rural() ? 'Vereda, finca o sitio conocido, y cómo llegar.' : 'Opcional: barrio, color de la casa, un sitio cercano.';
+  const marcar = (id, msg, ayuda) => { $('#c' + id).classList.toggle('error', !!msg); $('#e' + id).textContent = msg || ayuda; };
   const calc = () => {
     const z = cfg.zonas[+f.zona.value] || { v: 0 };
     $('#cDom').textContent = cop(z.v); $('#cTot').textContent = cop(st + z.v);
     $('#cPaga').hidden = f.pago.value !== 'Efectivo';
+    $('#lDir').textContent = rural() ? 'Dirección (opcional)' : 'Dirección en Charalá';
+    $('#lRef').textContent = rural() ? 'Punto de referencia' : 'Barrio y punto de referencia';
+    f.ref.placeholder = rural() ? 'Vereda El Cucharo, finca La Esperanza, después de la escuela' : 'Frente al parque, casa de portón verde';
+    marcar('Dir', '', AYUDA_DIR); marcar('Ref', '', AYUDA_REF());
   };
   calc(); f.zona.onchange = calc; f.pago.onchange = calc;
 
@@ -265,8 +273,22 @@ function checkout() {
     const tel = celular(d.tel);
     $('#cTel').classList.toggle('error', !tel);
     $('#eTel').textContent = tel ? AYUDA_TEL : 'Escribe un celular de 10 dígitos con WhatsApp, por ejemplo 300 123 4567.';
-    for (const k of ['nombre', 'dir']) if (!String(d[k] || '').trim()) { f[k].focus(); return toast('Falta llenar: ' + (k === 'dir' ? 'dirección' : 'nombre')); }
+    if (!String(d.nombre || '').trim()) { f.nombre.focus(); return toast('Falta llenar: nombre'); }
     if (!tel) return f.tel.focus();
+    // Casco urbano: la dirección debe existir en Charalá. Alrededores: basta el punto de referencia.
+    let dirOk = String(d.dir || '').trim();
+    if (rural()) {
+      marcar('Dir', '', AYUDA_DIR);
+      const okRef = String(d.ref || '').trim().length >= 8;
+      marcar('Ref', okRef ? '' : 'Cuéntanos la vereda o finca y un punto de referencia para llegar.', AYUDA_REF());
+      if (!okRef) return f.ref.focus();
+    } else {
+      marcar('Ref', '', AYUDA_REF());
+      const r = dirOk ? direccion(dirOk, cfg) : { error: 'Escribe la dirección de entrega, por ejemplo Calle 24 # 10-15. Si vives fuera del pueblo, elige la zona de alrededores.' };
+      marcar('Dir', r.error, AYUDA_DIR);
+      if (r.error) return f.dir.focus();
+      dirOk = f.dir.value = r.dir;
+    }
     if (alcohol && !f.mayor.checked) return toast('Debes confirmar que eres mayor de edad.');
     if (estado.modo === 'cargando') return toast('Conectando con el café… intenta de nuevo en unos segundos.');
     if (!abierto(estado.cfg)) { cerrar(); renderTienda(); return toast('El café acaba de cerrar. ' + proximaApertura(estado.cfg) + '.'); }
@@ -277,13 +299,13 @@ function checkout() {
     const codigo = String(Math.floor(1000 + Math.random() * 9000));
     const o = {
       id: 'p' + idAleatorio(), codigo, creado: Date.now(), estado: 'recibido',
-      cliente: { nombre: d.nombre.trim(), tel, dir: d.dir.trim(), ref: (d.ref || '').trim(), zona: z.n },
+      cliente: { nombre: d.nombre.trim(), tel, dir: dirOk || 'Sin dirección (ver referencia)', ref: (d.ref || '').trim(), zona: z.n },
       items: ls2.map(({ id, mitad, nombre, precio, cant }) => ({ id, ...(mitad ? { mitad } : {}), nombre, precio, cant })),
       subtotal: st2, domicilio: z.v, total: st2 + z.v,
       pago: d.pago, paga: d.pago === 'Efectivo' ? (+d.paga || 0) : 0,
       notas: (d.notas || '').trim(), repartidor: ''
     };
-    LS.set('cliente', { nombre: o.cliente.nombre, tel, dir: o.cliente.dir, ref: o.cliente.ref, zona: f.zona.value });
+    LS.set('cliente', { nombre: o.cliente.nombre, tel, dir: dirOk, ref: o.cliente.ref, zona: f.zona.value });
 
     if (porWa) {
       const url = waLink(estado.cfg.whatsapp, textoPedido(o));
